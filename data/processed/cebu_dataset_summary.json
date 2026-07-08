@@ -1,0 +1,9 @@
+{
+  "nodes": 41,
+  "sources": 12,
+  "itineraries": 24,
+  "sequence_records": 123,
+  "unique_directed_edges": 65,
+  "overpass_status_code": 200,
+  "overpass_element_count": 1169
+}

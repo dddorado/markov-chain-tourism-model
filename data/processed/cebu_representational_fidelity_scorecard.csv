@@ -1,0 +1,6 @@
+dimension,score,basis
+spatial_coherence,1.0,Observed same-zone edge share compared with random edge-assignment null model.
+network_concentration,1.0,Observed degree concentration compared with random edge-assignment null model.
+source_diversity,0.292,Share of edges supported by at least two distinct sources.
+bootstrap_stability,0.533,Share of leading transitions appearing in at least 90% of bootstrap resamples.
+external_validation,0.0,"No GPS, telecom, ticketing, or official observed sequence benchmark is available in the pilot."

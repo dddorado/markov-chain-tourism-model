@@ -1,0 +1,954 @@
+---
+title: "Can Public Itinerary Traces Reconstruct Representational Tourist Mobility Structures? A Validation-Oriented Markov Network Study of Cebu, Philippines"
+author:
+  - name: "Dan Dorado"
+    affiliation: "University of the Philippines"
+format:
+  html:
+    toc: true
+    embed-resources: true
+  pdf:
+    toc: false
+    documentclass: article
+  docx:
+    toc: false
+    number-sections: false
+bibliography: references.bib
+csl: apa.csl
+link-citations: true
+fig-align: center
+tbl-cap-location: top
+crossref:
+  fig-title: Figure
+  tbl-title: Table
+  title-delim: ":"
+execute:
+  echo: false
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    fig.align: center
+editor: visual
+---
+
+```{r}
+#| label: setup
+library(readr)
+library(dplyr)
+library(knitr)
+library(stringr)
+library(tidyr)
+library(ggplot2)
+
+nodes <- read_csv("data/processed/cebu_nodes.csv", show_col_types = FALSE)
+sources <- read_csv("data/processed/cebu_sources.csv", show_col_types = FALSE)
+sequences <- read_csv("data/processed/cebu_itinerary_sequences.csv", show_col_types = FALSE)
+edges <- read_csv("data/processed/cebu_transition_matrix_long.csv", show_col_types = FALSE)
+roles <- read_csv("data/processed/cebu_node_roles.csv", show_col_types = FALSE)
+zones <- read_csv("data/processed/cebu_zone_transition_weights.csv", show_col_types = FALSE)
+stationary_distribution <- read_csv("data/processed/cebu_stationary_distribution.csv", show_col_types = FALSE)
+origin_diagnostics <- read_csv("data/processed/cebu_origin_transition_diagnostics.csv", show_col_types = FALSE)
+zone_concentration <- read_csv("data/processed/cebu_zone_concentration.csv", show_col_types = FALSE)
+municipality_concentration <- read_csv("data/processed/cebu_municipality_concentration.csv", show_col_types = FALSE)
+role_summary <- read_csv("data/processed/cebu_role_summary.csv", show_col_types = FALSE)
+source_composition <- read_csv("data/processed/cebu_source_composition.csv", show_col_types = FALSE)
+source_type_composition <- read_csv("data/processed/cebu_source_type_composition.csv", show_col_types = FALSE)
+itinerary_lengths <- read_csv("data/processed/cebu_itinerary_length_distribution.csv", show_col_types = FALSE)
+structural_mobility_model <- read_csv("data/processed/cebu_structural_mobility_model.csv", show_col_types = FALSE)
+visibility_mediation_model <- read_csv("data/processed/cebu_visibility_mediation_model.csv", show_col_types = FALSE)
+bootstrap_stability <- read_csv("data/processed/cebu_bootstrap_transition_stability.csv", show_col_types = FALSE)
+leave_one_source_out <- read_csv("data/processed/cebu_leave_one_source_out.csv", show_col_types = FALSE)
+markov_order_comparison <- read_csv("data/processed/cebu_markov_order_comparison.csv", show_col_types = FALSE)
+attraction_visibility <- read_csv("data/processed/cebu_attraction_visibility_scores.csv", show_col_types = FALSE)
+edge_visibility <- read_csv("data/processed/cebu_edge_visibility_diagnostics.csv", show_col_types = FALSE)
+null_network_summary <- read_csv("data/processed/cebu_null_network_summary.csv", show_col_types = FALSE)
+sparse_edge_sensitivity <- read_csv("data/processed/cebu_sparse_edge_sensitivity.csv", show_col_types = FALSE)
+fidelity_scorecard <- read_csv("data/processed/cebu_representational_fidelity_scorecard.csv", show_col_types = FALSE)
+municipality_visibility_justice <- read_csv("data/processed/cebu_municipality_visibility_justice.csv", show_col_types = FALSE)
+network_map_path <- "figures/cebu_network_map.png"
+framework_path <- "Framework.png"
+
+n_nodes <- nrow(nodes)
+n_sources <- nrow(sources)
+n_itineraries <- n_distinct(sequences$itinerary_id)
+n_sequence_records <- nrow(sequences)
+n_edges <- nrow(edges)
+n_zones <- n_distinct(nodes$zone)
+
+gini <- function(x) {
+  x <- sort(x[x >= 0])
+  if (length(x) == 0 || sum(x) == 0) return(0)
+  n <- length(x)
+  (2 * sum(seq_along(x) * x)) / (n * sum(x)) - (n + 1) / n
+}
+
+top_transitions <- edges |>
+  arrange(desc(transition_count), desc(source_diversity), desc(transition_probability)) |>
+  slice_head(n = 5) |>
+  transmute(
+    Transition = paste(origin, "to", destination),
+    Count = transition_count,
+    `Source diversity` = source_diversity,
+    `P(j|i)` = round(transition_probability, 3)
+  )
+
+result_top_transitions <- edges |>
+  arrange(desc(transition_count), desc(source_diversity), desc(transition_probability)) |>
+  slice_head(n = 10) |>
+  transmute(
+    `Origin` = origin,
+    `Destination` = destination,
+    `Count` = transition_count,
+    `Sources` = source_diversity,
+    `Distance km` = round(great_circle_km, 1),
+    `P(j|i)` = round(transition_probability, 3)
+  )
+
+result_top_roles <- roles |>
+  arrange(desc(betweenness), desc(pagerank)) |>
+  slice_head(n = 10) |>
+  transmute(
+    `Attraction` = attraction,
+    `Zone` = zone,
+    `Role` = provisional_role,
+    `In-degree` = in_degree,
+    `Out-degree` = out_degree,
+    `Betweenness` = round(betweenness, 3),
+    `PageRank` = round(pagerank, 3)
+  )
+
+result_role_summary <- role_summary |>
+  mutate(provisional_role = str_to_title(provisional_role)) |>
+  transmute(`Role` = provisional_role, `Node count` = node_count)
+
+result_stationary <- stationary_distribution |>
+  slice_head(n = 8) |>
+  transmute(
+    `Attraction` = attraction,
+    `Municipality` = municipality,
+    `Zone` = zone,
+    `Stationary probability` = round(stationary_probability, 3)
+  )
+
+zone_gini_value <- gini(zone_concentration$share_of_total_edge_weight)
+municipality_gini_value <- gini(municipality_concentration$share_of_total_edge_weight)
+zone_hhi_value <- sum(zone_concentration$share_of_total_edge_weight^2)
+municipality_hhi_value <- sum(municipality_concentration$share_of_total_edge_weight^2)
+network_density_value <- n_edges / (n_nodes * (n_nodes - 1))
+mean_itinerary_stops <- mean(itinerary_lengths$stop_count)
+median_itinerary_stops <- median(itinerary_lengths$stop_count)
+south_cebu_share <- zone_concentration |>
+  filter(zone == "South Cebu") |>
+  pull(share_of_total_edge_weight)
+metro_cebu_share <- zone_concentration |>
+  filter(zone == "Metro Cebu") |>
+  pull(share_of_total_edge_weight)
+
+diagnostic_products <- tibble::tribble(
+  ~`Diagnostic product`, ~`Current size`, ~`Analytical use`,
+  "cebu_stationary_distribution.csv", paste0(nrow(stationary_distribution), " node probabilities"), "Sensitivity diagnostic for long-run probability mass under a self-retaining terminal-node assumption.",
+  "cebu_origin_transition_diagnostics.csv", paste0(nrow(origin_diagnostics), " origin-node rows"), "Reports out-degree, maximum outgoing probability, outgoing entropy, normalized entropy, and probability Gini.",
+  "cebu_zone_concentration.csv", paste0(nrow(zone_concentration), " tourism-zone rows"), "Aggregates weighted incoming and outgoing transition activity by tourism zone.",
+  "cebu_municipality_concentration.csv", paste0(nrow(municipality_concentration), " municipality rows"), "Aggregates weighted incoming and outgoing transition activity by municipality.",
+  "cebu_role_summary.csv", paste0(nrow(role_summary), " role categories"), "Summarizes provisional entry, bridge, terminal, and intermediate node-role classifications."
+)
+
+operationalization_table <- tibble::tribble(
+  ~`Construct`, ~`Operational definition`, ~`Variable(s)`, ~`Role in analysis`,
+  "Representational transition", "An ordered adjacent pair of attraction nodes encoded from a public itinerary source.", "origin, destination, transition_count", "Primary unit of analysis.",
+  "Transition probability", "Conditional probability of destination j given origin i after row-normalizing outgoing transition weights.", "transition_probability", "Markov-chain outcome.",
+  "Attraction visibility", "Degree to which an attraction or transition is supported across public sources.", "source_diversity, source_id count", "Bias and robustness indicator.",
+  "Spatial accessibility proxy", "Geodesic distance between origin and destination nodes.", "great_circle_km, log1p_distance_km", "Distance-decay diagnostic.",
+  "Corridor membership", "Whether origin and destination are in the same tourism zone.", "same_zone", "Spatial-structure predictor.",
+  "Gateway role", "Whether the origin node is a transport/gateway node or belongs to the Gateway zone.", "gateway_origin", "Gateway-dependence predictor.",
+  "Network position", "Centrality and flow-based role in the directed transition network.", "in_degree, out_degree, betweenness, pagerank", "Entry, bridge, terminal classification."
+)
+
+fidelity_benchmark_table <- tibble::tribble(
+  ~`Benchmark`, ~`Operational test`, ~`Interpretive threshold in this pilot`,
+  "Spatial coherence", "Compare observed same-zone transition share against random edge-assignment null networks.", "Evidence strengthens when observed same-zone share exceeds the null upper envelope.",
+  "Network concentration", "Compare observed degree Gini against random edge-assignment null networks.", "Evidence strengthens when concentration is higher than expected from randomized route linkage.",
+  "Visibility support", "Measure source and itinerary recurrence for nodes and edges.", "Evidence weakens when important transitions depend on one source or one platform type.",
+  "Resampling stability", "Bootstrap itinerary sequences and evaluate persistence of leading transition probabilities.", "Evidence strengthens when leading edges remain nonzero and probability intervals are narrow.",
+  "External validation", "Compare public-trace structure against compliant aggregate counts, surveys, transport records, or mobility datasets.", "Absent in this pilot; required before claiming behavioral representativeness."
+)
+
+source_type_table <- source_type_composition |>
+  mutate(share = paste0(round(share * 100, 1), "%")) |>
+  transmute(`Source type` = source_type, `Itineraries` = itinerary_count, `Share` = share)
+
+structural_model_table <- structural_mobility_model |>
+  filter(term != "model_r_squared") |>
+  transmute(
+    `Predictor` = term,
+    `Estimate` = round(as.numeric(estimate), 3),
+    `Std. error` = round(as.numeric(std_error), 3),
+    `t value` = round(as.numeric(t_value), 2)
+  )
+
+structural_model_r2 <- structural_mobility_model |>
+  filter(term == "model_r_squared") |>
+  pull(estimate) |>
+  as.numeric()
+
+visibility_model_table <- visibility_mediation_model |>
+  filter(term != "model_r_squared") |>
+  transmute(
+    `Predictor` = term,
+    `Estimate` = round(as.numeric(estimate), 3),
+    `Std. error` = round(as.numeric(std_error), 3),
+    `t value` = round(as.numeric(t_value), 2)
+  )
+
+visibility_model_r2 <- visibility_mediation_model |>
+  filter(term == "model_r_squared") |>
+  pull(estimate) |>
+  as.numeric()
+
+bootstrap_table <- bootstrap_stability |>
+  slice_head(n = 8) |>
+  transmute(
+    `Transition` = paste(origin, "to", destination),
+    `Observed P` = round(observed_probability, 3),
+    `Bootstrap mean` = round(bootstrap_mean, 3),
+    `P05` = round(bootstrap_p05, 3),
+    `P95` = round(bootstrap_p95, 3),
+    `Nonzero share` = round(nonzero_share, 2)
+  )
+
+loo_table <- leave_one_source_out |>
+  arrange(desc(mean_absolute_probability_change)) |>
+  slice_head(n = 6) |>
+  transmute(
+    `Excluded source` = excluded_source_id,
+    `Remaining itineraries` = remaining_itineraries,
+    `Correlation` = round(top_edge_probability_correlation, 3),
+    `Mean abs. change` = round(mean_absolute_probability_change, 3)
+  )
+
+markov_order_table <- markov_order_comparison |>
+  transmute(
+    `Model` = model,
+    `Evaluated events` = evaluated_events,
+    `Mean log likelihood` = round(mean_log_likelihood, 3),
+    `Perplexity` = round(perplexity, 2)
+  )
+
+visibility_table <- attraction_visibility |>
+  slice_head(n = 8) |>
+  transmute(
+    `Attraction` = attraction,
+    `Zone` = zone,
+    `Sources` = source_count,
+    `Itineraries` = itinerary_count,
+    `Stops` = stop_count,
+    `Visibility score` = round(visibility_score, 3)
+  )
+
+null_network_table <- null_network_summary |>
+  transmute(
+    `Metric` = metric,
+    `Observed` = round(observed, 3),
+    `Null mean` = round(null_mean, 3),
+    `Null p05` = round(null_p05, 3),
+    `Null p95` = round(null_p95, 3),
+    `Tail p` = round(empirical_tail_p, 3)
+  )
+
+sparse_sensitivity_table <- sparse_edge_sensitivity |>
+  transmute(
+    `Minimum count` = minimum_transition_count,
+    `Retained edges` = retained_edges,
+    `Retained share` = round(retained_edge_share, 3),
+    `Active nodes` = active_nodes,
+    `Weak components` = weak_components
+  )
+
+fidelity_table <- fidelity_scorecard |>
+  transmute(
+    `Fidelity dimension` = str_replace_all(dimension, "_", " ") |> str_to_title(),
+    `Score` = score,
+    `Basis` = basis
+  )
+
+municipality_justice_table <- municipality_visibility_justice |>
+  transmute(
+    `Municipality` = municipality,
+    `Nodes` = node_count,
+    `Transition activity` = round(transition_activity_weight, 2),
+    `Visibility ratio` = round(municipality_visibility_ratio, 3),
+    `Omitted` = if_else(omitted_from_transition_network == 1, "Yes", "No")
+  )
+
+municipality_visibility_gini_value <- gini(municipality_visibility_justice$municipality_visibility_ratio)
+municipality_omission_rate <- mean(municipality_visibility_justice$omitted_from_transition_network)
+bottom_half_visibility_share <- municipality_visibility_justice |>
+  arrange(municipality_visibility_ratio) |>
+  slice_head(n = floor(nrow(municipality_visibility_justice) / 2)) |>
+  summarize(share = sum(municipality_visibility_ratio)) |>
+  pull(share)
+
+discussion_claims <- tibble::tribble(
+  ~`Result pattern`, ~`Interpretation`, ~`Planning implication`,
+  "South Cebu and Metro Cebu dominate transition activity", "Public route narratives are spatially concentrated rather than evenly provincial.", "Destination managers can test dispersal strategies that connect lesser-represented municipalities to existing corridors.",
+  "Heritage and adventure nodes occupy bridge/intermediate roles", "Route structure depends on a few recognizable anchors and connectors.", "Bridge nodes are strategic places for visitor information, transport coordination, and route diversification.",
+  "Several origins have deterministic next stops", "Public itineraries often encode fixed route scripts.", "Alternative route packaging could reduce dependence on narrow sequences and expose visitors to adjacent attractions.",
+  "Terminal/self-retaining nodes accumulate stationary probability", "Some destinations appear as route endings rather than redistribution points.", "Terminal nodes may need onward-route design if policy goals include spatial dispersal.",
+  "North/east island extensions are weakly connected in the pilot corpus", "Peripheral island routes appear as extensions rather than integrated circuits.", "Additional data collection should prioritize island LGU sources, ferry routes, and domestic-tourist itineraries.",
+  "Null and sparse-edge diagnostics show coherence but fragility", "The public-trace network is more corridor-concentrated than random, yet many edges disappear when sparse transitions are removed.", "Use pilot results for exploratory route auditing, then expand and validate before adopting strong behavioral or infrastructure claims."
+)
+
+discussion_scores <- tibble::tribble(
+  ~Dimension, ~Score,
+  "Methodological reproducibility", 4,
+  "Spatial concentration signal", 5,
+  "Policy interpretability", 4,
+  "Behavioral certainty", 2,
+  "Corpus completeness", 2,
+  "Platform-risk exposure", 2
+)
+```
+
+# Introduction
+
+## Public Traces and the Problem of Missing Tourist-Mobility Data
+
+Tourist mobility is a core process through which destinations are experienced, managed, and unevenly developed. Yet the empirical record of movement within destinations remains difficult to assemble. The most behaviorally direct sources, such as GPS traces, mobile-phone records, app-based tracking, Wi-Fi positioning, and smart-card data, can reveal fine-grained spatial and temporal movement, but they also raise problems of access, cost, institutional permission, consent, and privacy. This produces a methodological asymmetry: destinations most able to procure proprietary mobility data are also the destinations most able to diagnose and manage tourism concentration, while many regions in the Global South remain dependent on aggregate arrivals, attraction lists, or anecdotal route knowledge. The mobilities literature treats movement as socially and spatially organized rather than merely as displacement [@sheller2006mobilities], which makes this data asymmetry theoretically consequential as well as technical.
+
+The tourism-mobility literature has responded by experimenting with user-generated and publicly accessible digital traces. @jin2017ugc shows that user-generated content can reveal tourist flow networks and temporal heterogeneity at the urban scale, while @gao2019blogs demonstrates that online travel blogs can be mined to extract spatial patterns of tourist movement. In parallel, social-media and geotagged-data studies show that digital traces can support the identification of visitor flows, density, route choices, and attraction relationships [@orama2022socialmedia]. These studies do not eliminate bias: online traces overrepresent people who post, review, write, or geotag their travel, and they often privilege digitally visible destinations. Big-data mobility sources can reflect voluntary disclosure, platform selectivity, and social desirability rather than full travel behavior [@griffin2020bias]. The scientific problem, therefore, is not whether public traces are perfect proxies. It is whether their representational structure is coherent, stable, and interpretable enough to support bounded mobility inference.
+
+This study takes that opening seriously for Philippine tourism by reframing "approximation" as **representational fidelity**: the degree to which publicly accessible itinerary traces reproduce a structurally coherent attraction-to-attraction transition network consistent with known corridors, distance friction, and attraction clustering. In this pilot, a public-trace mobility reconstruction is considered successful when it reproduces statistically non-random, geographically coherent, and bootstrap-stable transition structures consistent with independently recognizable tourism corridors, even without direct behavioral tracking data. The study does not claim that public itineraries recover true aggregate tourist mobility. Instead, it evaluates whether public route traces can reconstruct a statistically and geographically interpretable representation of Cebu's tourism mobility system, and where that representation fails because of digital visibility bias, source imbalance, and itinerary curation.
+
+## Why Cebu Is a Strategic Case
+
+Cebu is a theoretically useful case because its tourism geography contains several different mobility regimes in one provincial system. Metro Cebu concentrates heritage, religious, market, and gateway functions. Mactan-Lapu-Lapu anchors airport arrival and resort mobility. South Cebu links urban departure points to marine, waterfall, adventure, and mountain attractions, including Moalboal, Badian, Kawasan Falls, Dalaguete, and Oslob. North Cebu and nearby islands extend tourism outward through port-mediated routes to Bantayan and Malapascua. These contrasts make Cebu a suitable site for testing whether probabilistic movement patterns reproduce spatial concentration around already visible nodes or distribute flows toward peripheral municipalities.
+
+The current reproducible pilot dataset contains `r n_nodes` attraction and gateway nodes, `r n_sources` public sources, `r n_itineraries` encoded itinerary sequences, `r n_sequence_records` ordered stop records, and `r n_edges` unique directed transition edges across `r n_zones` tourism zones. The empirical base combines OpenStreetMap-derived attraction logic, official/public tourism pages, open travel guides, and public itinerary sources. Its purpose is not to claim complete tourist traceability. It is to construct a documented, inspectable movement model that can be expanded, audited, and challenged.
+
+```{r}
+#| label: tbl-top-transitions
+#| tbl-cap: "Highest-frequency pilot transitions in the Cebu public-itinerary transition dataset."
+kable(top_transitions, align = "lrrr")
+```
+
+The preliminary transition structure already indicates why Cebu is analytically promising. As shown in @tbl-top-transitions, the highest-frequency pilot transitions cluster around two recognizable mobility settings: the Cebu City heritage core and the South Cebu adventure/marine corridor. The heritage-core transitions connect compact urban attractions, while the South Cebu transitions link gateway/base nodes, beaches, marine activities, canyoneering areas, and waterfalls. This early pattern is consistent with network approaches that conceptualize tourist mobility as relationships among attractions, where nodes represent places and edges represent observed or inferred movement between them [@ding2024motif; @shao2020flows]. For a Philippine tourism study, this means the model can move beyond identifying "popular places" and instead evaluate how popularity is organized relationally: which places introduce tourists into the system, which places bridge routes, and which places terminate itineraries.
+
+## Markov Chains as a Reproducible Mobility Approximation
+
+Markov models are especially appropriate for the present problem because the data structure is sequential. Once public itineraries are converted into ordered attraction sequences, each adjacent pair can be represented as a transition from origin state $i$ to destination state $j$. The transition matrix $P$ then estimates $P(j \mid i)$, or the probability that a tourist itinerary moves to attraction $j$ conditional on currently being at attraction $i$. In tourism research, Markov and semi-Markov models have been used to model spatial-temporal tourist movement, estimate attraction-to-attraction probabilities, and represent movement as linked events [@xia2011semimarkov; @munoz2019historic]. @kolanovic2019markov similarly frames Markov chains as useful for modeling movement from one tourism location to another.
+
+The contribution here is not that a Markov chain is new to tourism mobility. The contribution is to test a lower-cost, reproducible data pathway for destinations where individual-level tracking data are unavailable or inappropriate. Prior work notes that Markov chains can represent macro-level tourist movement probabilities, while also recognizing that richer time-stamped tracking data would support stronger spatio-temporal inference [@xia2011semimarkov; @chantre2019traceability]. This study therefore uses a deliberately modest model: it estimates attraction-to-attraction transition probability from public route evidence, then evaluates network roles such as entry, bridge, and terminal nodes.
+
+## Open Map Data, Public Itineraries, and Reproducibility
+
+OpenStreetMap matters to this design because it provides a reusable geospatial layer for attraction nodes, coordinates, and tags. OSM is widely studied as volunteered geographic information, but its use requires attention to fitness-for-purpose, completeness, and tagging quality. @bustamante2021osm argues that OSM can be informative for tourism competitiveness indicators while also noting quality, legal, and ethical considerations in citizen-derived data. @grinberger2022osm likewise emphasizes that OSM science often evaluates whether OSM data are fit for a particular analytical purpose. For this study, OSM is not treated as an authoritative census of all Cebu attractions. It is used as a transparent open geospatial backbone that is cross-checked with official tourism pages and public itinerary sources [@openstreetmap2026; @cebugov2026].
+
+This reproducibility strategy addresses a common weakness in digital-trace tourism studies: the tendency for data extraction to become opaque, platform-dependent, or difficult to repeat. Here, every transition is traceable to an encoded itinerary source, every node has a documented category and coordinate, and every probability is produced through an explicit normalization step in R. The approach intentionally avoids bulk scraping of restricted review platforms. Review and rating platforms may later be used as aggregate validation or popularity layers, but the movement backbone is built from public itinerary order and open geospatial data.
+
+## Spatial Justice and the Cebu Tourism Mobility Question
+
+The analytical stakes are not only methodological. Tourist movement is also a spatial justice question. Tourism routes can concentrate attention, income, congestion, and infrastructure demand in already privileged areas, or they can distribute mobility toward less visible communities. @tomassini2022spatialjustice argues that tourism space should be understood through relational mobility and power-geometries rather than as neutral geographic container. In Cebu, this framing turns a transition matrix into a policy-relevant diagnostic: the model can test whether public representations of Cebu tourism repeatedly route visitors through the same gateway, heritage, resort, and adventure nodes, or whether they construct more dispersed pathways across municipalities.
+
+The research is guided by five hierarchical questions:
+
+1.  What attraction-to-attraction transition structures emerge from publicly accessible itinerary traces in Cebu?
+2.  How are observed transition probabilities associated with spatial distance, attraction visibility, tourism-zone membership, and gateway centrality?
+3.  Do public-trace transition networks reproduce recognizable Cebu tourism corridors and gateway concentration patterns?
+4.  How stable are observed transition structures under source resampling, source exclusion, and sparse-transition removal procedures?
+5.  What forms of mobility distortion emerge when tourism movement is reconstructed from visibility-mediated public traces?
+
+The study tests four expectations calibrated to the pilot scale. H1: transition frequency decreases as inter-attraction distance increases. H2: within-corridor transitions occur more frequently than cross-corridor transitions. H3: digitally prominent attractions generate disproportionately higher observed transition frequency. H4: transitions derived from low-diversity sources exhibit lower stability under resampling. Gateway roles and inflated apparent centrality are retained as interpretive observations rather than formal hypotheses because the current corpus is too small for strong node-class inference. By answering these questions, the paper contributes a validation-oriented workflow for tourism-mobility inference in data-constrained settings, a Cebu-specific transition dataset, and a spatial justice interpretation of how public tourism information may reinforce or redistribute tourist attention.
+
+# Review of Related Literature
+
+## Tourist Mobility as Multi-Attraction Movement
+
+Tourist mobility research begins from a simple but often under-modeled empirical reality: tourists rarely experience destinations as single isolated sites. They assemble trips through sequences of attractions, gateways, transport links, commercial stops, and accommodation bases. This makes tourism behavior relational. The analytical object is not only the attractiveness of Magellan's Cross, Kawasan Falls, Moalboal, or Oslob as individual places, but also the probability that these places appear before or after one another in actual or recommended tourist routes. In this sense, mobility is a structure of connection among attractions rather than a list of visits.
+
+The literature on multi-attraction movement supports this shift. @park2019multiattraction notes that tourists commonly travel to multiple attractions and that social network analysis helps represent the structure of those movements. @han2018intradestination similarly argues that intra-destination movement analysis is valuable because it identifies major nodes and reveals structured links among tourist locations. Recent network-motif work further conceptualizes tourist mobility as a graph in which attractions are nodes and movement between attractions forms edges [@ding2024motif]. This network view is central to the Cebu study because the research questions ask which attractions operate as entry, bridge, or terminal nodes, not merely which attractions are most visible or popular.
+
+For Cebu, the multi-attraction premise is especially important. A tourist route may begin at Mactan-Cebu International Airport, pass through the Cebu City heritage core, move south toward Moalboal or Badian, and terminate in Oslob, Bantayan, Malapascua, or another island destination. A conventional attraction inventory cannot capture that ordered structure. A transition model, by contrast, can ask whether public-facing Cebu tourism information repeatedly directs tourists through a small set of corridors or whether the route system distributes movement across a wider provincial geography.
+
+Classic tourist-movement modeling also cautions that movement is shaped by destination configuration, trip purpose, accommodation bases, familiarity, and route structure rather than by distance alone [@lew2006modeling]. This matters for Cebu because airport, port, bus-terminal, island, heritage, and adventure nodes play different functional roles. The analysis therefore separates attraction visibility, gateway centrality, corridor membership, and distance instead of treating all transitions as equivalent movements between points.
+
+## Digital Traces and Public Itinerary Data
+
+The growth of digital tourism traces has expanded the methodological vocabulary of tourist-mobility research. GPS, mobile-phone, geotagged-photo, social-media, travel-blog, and review data have all been used to infer tourist movement patterns. @jin2017ugc shows that user-generated content can disclose hidden mobility patterns and temporal heterogeneity, while @cao2022digitalfootprints describes travel digital footprints as data voluntarily shared by tourists that can support spatio-temporal behavior analysis. @orama2022socialmedia similarly emphasizes the usefulness of geotagged social media for understanding flows, route choices, and density of tourist movements.
+
+Travel blogs and public itineraries are particularly relevant to the present study because they encode ordered movement. @gao2019blogs demonstrates that online travel blogs can be used to extract spatial patterns of tourist movement, and @chung2017blogs applies social network analysis to tourist movement patterns in blogs. These sources differ from GPS traces: they are representational and selective, not continuous behavioral logs. Yet that is also their methodological value. Published itineraries indicate how destinations are publicly packaged, recommended, and imagined as routes. For a spatial justice study, this representational layer matters because public route narratives can reinforce concentration around iconic sites or expose readers to less-central attractions.
+
+This paper therefore treats public itinerary data as route evidence rather than as direct observation. A transition from $i$ to $j$ means that at least one public source placed attraction $j$ after attraction $i$ in a plausible tourist sequence. This is weaker than observing an individual tourist's GPS path, but stronger than assuming movement from proximity alone. It also improves reproducibility: each transition can be traced to a public source, encoded in a sequence table, and recomputed into a transition matrix.
+
+## Spatial Interaction, Visibility, and Route Formation
+
+The audit problem in this study is not only technical extraction but theoretical explanation: why should transitions between attractions occur at all? Spatial interaction models provide one answer by treating flows as relationships between origins and destinations shaped by separation, attractiveness, and accessibility. Recent spatial-interaction work frames origin-destination flow data as movements between spatial units, with distance or cost acting as a deterrent to interaction [@laurent2023spatialinteraction]. In tourism, this implies a distance-decay expectation: nearby or corridor-aligned attractions should be more likely to appear as sequentially connected than distant, unrelated attractions.
+
+Distance alone is insufficient, however. Public itinerary traces are mediated by visibility. Attractions that are more digitally represented are more likely to be selected, sequenced, and repeated across platforms. This creates a visibility-mediated route system in which digital prominence, transport access, attraction complementarity, and destination hierarchy jointly shape the observed transition network. Bias research on mobility-related big data cautions that social and platform data can represent voluntary, selective, and unevenly distributed traces rather than complete movement populations [@griffin2020bias]. The present study therefore treats source diversity as an observation-process variable and warning sign: transitions supported by many sources may be structurally important, but they may also reflect repeated digital amplification.
+
+## Markov Chains and Sequential Tourist-Movement Modeling
+
+Markov chains provide a compact way to translate ordered tourist-route evidence into transition probabilities. In a first-order Markov model, the next attraction is conditioned on the current attraction. For tourism, this is attractive because itineraries are naturally sequential: gateways lead to city cores, city cores lead to excursion bases, and excursion bases lead to activity sites. @xia2011semimarkov notes that Markov-chain models have been used to model linked movement events and predict probabilities of tourist movement patterns. @munoz2019historic also describes Markov chains as discrete models that represent probabilities of event occurrence through matrices and can support macro-level tourist movement analysis.
+
+The limitation is equally important. A basic Markov chain does not fully model dwell time, arrival time, travel constraints, or tourist heterogeneity. @xia2011semimarkov argues that semi-Markov processes add temporal richness by incorporating time spent at states, while @chantre2019traceability notes that higher-resolution tourist-mobility methods remain important for spatial and temporal analysis. The Cebu study responds by using the Markov chain strategically and modestly. It does not claim to reconstruct full individual trajectories. It estimates a reproducible transition surface from public route evidence, then interprets the resulting probabilities as a visibility-mediated representation of likely attraction-to-attraction sequencing.
+
+This distinction is important for publication. The methodological claim is not that public itinerary data are equivalent to GPS or mobile-phone records. The claim is that, in data-constrained settings, public route sequences can be formalized into a transparent transition matrix that supports testable questions about concentration, bridging, and terminality.
+
+## Network Analysis, Centrality, and Tourism Corridors
+
+Once transition probabilities are constructed, the Cebu system can be analyzed as a directed network. Network analysis is useful because it distinguishes popularity from position. A place may be popular because it receives many incoming transitions, strategic because it connects otherwise separate corridors, or terminal because routes often end there. @han2018intradestination emphasizes that social network analysis offers indicators for node connections and structured patterns in linked systems. @ding2024motif further shows that network-based tourism studies can identify attractions that function as gateways or key organizers of local tourist-movement patterns.
+
+In this study, centrality metrics are not used as abstract mathematical ornaments. They operationalize substantive tourism roles. Entry nodes are attractions or transport nodes with strong outgoing movement and limited incoming support. Bridge nodes have high betweenness or connect otherwise separate clusters, such as Metro Cebu to South Cebu or Cebu City to island destinations. Terminal nodes have strong incoming transitions but limited onward movement. These roles are then interpreted geographically: whether the model points to a concentrated tourism system organized around Metro Cebu and a few famous excursion corridors, or a more dispersed system that distributes attention across municipalities.
+
+## OpenStreetMap, Volunteered Geographic Information, and Tourism Data Fitness
+
+OpenStreetMap and volunteered geographic information are central to the reproducibility of this study because they provide an open geospatial basis for attraction nodes. OSM is not a neutral or complete representation of tourism space, but it is inspectable, reusable, and extensible. @bustamante2021osm finds that OSM can provide useful tourism-related indicators while cautioning that citizen-derived data vary in quality and raise legal, ethical, and metadata concerns. @grinberger2022osm frames this as a fitness-for-purpose question: researchers must evaluate whether OSM is adequate for a particular analytical task rather than assuming universal completeness.
+
+For this paper, OSM is fit for a bounded purpose: building and auditing a Cebu attraction gazetteer that can be cross-checked against official tourism pages and public itineraries. It is not used alone to infer movement. The movement layer comes from ordered public route evidence. This separation is important. OSM answers "where are candidate attractions and gateways located?" Public itineraries answer "which attractions are represented as sequentially connected?" The Markov model answers "what transition probabilities emerge when these sequences are normalized?"
+
+## Spatial Justice, Mobility Justice, and Tourism Concentration
+
+The study's normative frame comes from spatial justice and mobility justice. Tourism mobility is not only a behavioral pattern; it is also a mechanism through which economic opportunity, visibility, congestion, infrastructure pressure, and environmental load are distributed. @tomassini2022spatialjustice argues that tourism space is shaped by uneven mobility practices and power-geometries. @sheller2018mobilityjustice similarly theorizes mobility justice as a political and ethical issue concerned with uneven mobilities across urban, regional, and global scales.
+
+Applied to Cebu, this frame redirects the interpretation of Markov probabilities. A high transition probability is not merely evidence of convenience or tourist preference. It may also indicate the concentration of public attention, transport accessibility, platform visibility, tour packaging, or infrastructure investment. Conversely, weak or missing transitions may reveal peripheralization: places that exist in the provincial tourism landscape but are rarely connected to dominant route narratives. Spatial justice therefore enters the analysis through questions of concentration and dispersal: who benefits when routes cluster, which municipalities become pass-through spaces, and which attractions are absent from public mobility pathways?
+
+## Synthesis and Research Gap
+
+The reviewed literature establishes four points. First, tourist mobility is relational and sequential, making attraction-to-attraction modeling more appropriate than isolated attraction ranking [@park2019multiattraction; @han2018intradestination]. Second, public digital traces, including blogs, itineraries, social media, and travel-text data, can support mobility inference, although they require careful interpretation because they are partial and socially selective [@jin2017ugc; @gao2019blogs; @cao2022digitalfootprints]. Third, Markov chains and network analysis provide a formal vocabulary for estimating transition probabilities and identifying structural roles within tourist-movement systems [@xia2011semimarkov; @munoz2019historic; @ding2024motif]. Fourth, open geospatial data such as OSM can support reproducible tourism-data construction when used with explicit attention to fitness-for-purpose [@bustamante2021osm; @grinberger2022osm].
+
+The gap is that these strands are rarely integrated into a reproducible, public-data workflow for Philippine intra-destination tourism. Existing high-resolution mobility studies often depend on restricted data sources, while many public tourism studies stop at inventories, popularity rankings, or descriptive itineraries. This paper addresses that gap by combining open attraction nodes, public itinerary sequences, Markov transition matrices, and network-role interpretation in Cebu. The intended contribution is both methodological and substantive: it tests whether public traces can reconstruct a structurally coherent movement representation and uses that structure to evaluate spatial concentration and dispersal in a Philippine tourism province.
+
+## Conceptual Framework
+
+The conceptual framework links four layers. The first layer is the **public tourism information environment**, composed of open map features, official tourism pages, public travel guides, and itinerary texts. These sources shape what is visible, recommendable, and routeable in Cebu tourism. The second layer is the **attraction-node system**, where gateways, heritage sites, beaches, waterfalls, religious sites, viewpoints, and island destinations are represented as spatially located states. The third layer is the **sequential transition system**, where ordered public itineraries are converted into directed edges and normalized into Markov transition probabilities. The fourth layer is the **validation and spatial justice interpretation**, where the resulting network is evaluated for structural coherence, concentration, dispersal, entry roles, bridge roles, terminal roles, and failure conditions.
+
+@fig-research-framework visualizes the framework. The figure positions tourism mobility systems theory, spatial interaction theory, network centrality logic, and digital visibility mediation as theoretical foundations. These foundations feed into a conceptual model in which attraction visibility, spatial accessibility, gateway centrality, and attraction complementarity shape transition probability. Transition probability then produces the derived transition network, while representational fidelity evaluates whether the public-trace network plausibly reproduces mobility structure or instead reflects digital visibility distortion.
+
+```{r}
+#| label: fig-research-framework
+#| fig-cap: "Research framework linking theoretical foundations, transition probability, representational fidelity, and proposed hypotheses."
+knitr::include_graphics(framework_path)
+```
+
+As shown in @fig-research-framework, the study's formal hypotheses follow directly from the conceptual model but are intentionally limited to the pilot's evidentiary capacity: transition probabilities should decline with distance, within-corridor transitions should be stronger than cross-corridor transitions, digitally prominent attractions should be overrepresented, and sparse-source transitions should be less stable under resampling. Gateway positioning and apparent centrality inflation remain part of the interpretation, but they are not elevated to formal hypothesis tests in this pilot. The framework therefore makes explicit that Markov chains are not the theory of movement; they are the measurement device used to evaluate theoretically specified relationships among visibility, accessibility, centrality, complementarity, and representational fidelity.
+
+@tbl-conceptual-constructs defines the constructs used in the framework. This table is necessary because the manuscript no longer treats "approximation" as a loose metaphor. It operationalizes representational fidelity through measurable transition structure, source support, spatial coherence, and robustness.
+
+```{r}
+#| label: tbl-conceptual-constructs
+#| tbl-cap: "Core constructs linking tourism mobility theory, public-trace measurement, and Markov-network analysis."
+kable(operationalization_table, align = "llll")
+```
+
+@tbl-conceptual-constructs also clarifies the expected relationships among constructs. Transition probability is expected to decline with distance, increase within shared tourism zones, and become more stable when supported by multiple independent sources. Gateway nodes are expected to concentrate incoming or outgoing transitions, while digitally visible attractions are expected to be overrepresented in the public-trace network. Representational fidelity is therefore evaluated through structural coherence and robustness, not by assuming behavioral equivalence with actual tourist trajectories.
+
+Because representational fidelity is the paper's central construct, @tbl-fidelity-benchmarks specifies how it is evaluated. The table separates structural coherence from behavioral representativeness. Spatial coherence, network concentration, visibility support, and resampling stability can be tested within the pilot corpus. External validation cannot yet be satisfied, which is why the study is framed as a validation-oriented pilot rather than a definitive mobility estimate.
+
+```{r}
+#| label: tbl-fidelity-benchmarks
+#| tbl-cap: "Operational benchmarks for evaluating representational fidelity in the Cebu public-trace mobility model."
+kable(fidelity_benchmark_table, align = "lll")
+```
+
+As @tbl-fidelity-benchmarks shows, approximation is not treated as a binary claim. The Cebu transition network can be spatially coherent while still being source-biased, and it can be reproducible while still lacking behavioral ground truth. The operational success condition is therefore explicit: public-trace reconstruction succeeds only when it produces statistically non-random, geographically coherent, and bootstrap-stable transition structures consistent with independently recognizable tourism corridors. This distinction is central to the theoretical model: public traces are mediated representations of tourism mobility, not neutral substitutes for observed tourist trajectories.
+
+In operational terms, the framework assumes that public tourism traces do not directly observe tourists; they observe the public representation of plausible tourist movement. This representation is analytically useful because it influences and reflects route-making. If public itineraries repeatedly connect the same nodes, the Markov matrix should reveal high-probability corridors. If some municipalities or attraction types rarely appear as onward destinations, the network should reveal weak connectivity or terminality. The study therefore interprets transition probabilities as evidence of **represented mobility structure**: a reproducible account of how Cebu tourism is publicly organized across space.
+
+This framework aligns the research questions with the method. The first research question is answered through transition probabilities. The second is answered through network-role indicators such as in-degree, out-degree, betweenness, and terminality. The third is answered by comparing transition concentration across zones and municipalities. The result is a publication-ready analytical pathway for studying tourist mobility where proprietary tracking data are unavailable, ethically inappropriate, or practically inaccessible.
+
+# Methodology
+
+## Research Design
+
+This study uses a sequential explanatory computational tourism-network design. The sequence is: public itinerary extraction, transition encoding, Markov modeling, spatial-network analysis, and validation/robustness assessment. The design is computational because the main empirical objects are structured datasets: attraction nodes, ordered itinerary sequences, directed transition edges, transition probabilities, and robustness diagnostics. It is explanatory because the analysis evaluates whether transition structure is associated with distance, zone membership, gateway status, visibility mediation, and network role rather than merely describing frequent routes.
+
+The methodological premise follows prior tourist-mobility studies that treat movement as sequential and relational. User-generated and public digital traces have been used to uncover tourist movement patterns [@girardin2008footprinting; @jin2017ugc; @gao2019blogs], while Markov-chain approaches model tourist movement as linked state transitions represented in probability matrices [@xia2011semimarkov; @munoz2019historic]. This study adapts those approaches to a data-constrained Philippine context by using public itinerary order as the main transition evidence and OpenStreetMap as the open geospatial node layer [@bustamante2021osm; @grinberger2022osm].
+
+## Study Area and Unit of Analysis
+
+The study area is Cebu, Philippines, including Cebu City, Mandaue, Lapu-Lapu, and Cebu Province. Cebu was selected because it contains multiple tourism mobility regimes in one destination system: airport and seaport gateways, a dense Metro Cebu heritage core, Mactan resort and heritage attractions, South Cebu adventure and marine corridors, North Cebu island routes, and upland viewpoint circuits. This makes Cebu suitable for evaluating both spatial concentration and dispersal.
+
+The unit of analysis is the directed attraction-to-attraction transition. Each attraction, gateway, or route base is treated as a node. A transition is recorded when a public itinerary, travel guide, tourism page, or route description places one node immediately after another in an ordered sequence. The model therefore estimates represented tourist movement, not observed individual movement. This distinction is central: the dataset does not claim to track tourists directly; it models how Cebu tourist movement is publicly encoded in accessible route information.
+
+## Sampling Framework and Pilot Status
+
+The ideal sampling frame is a stratified corpus of Cebu itineraries across official tourism portals, public travel guides, travel blogs, tour-operator routes, backpacker itineraries, review-adjacent route descriptions, and LGU tourism materials. Stratification is required because each source type captures a different part of the public tourism information environment. Official sources may privilege policy priorities, tour operators may privilege packaged routes, and blogs may privilege highly searchable or experiential routes.
+
+The current dataset is a pilot implementation of that sampling frame. It contains `r n_itineraries` encoded itineraries from `r n_sources` public sources across `r nrow(source_type_composition)` source-type categories. @tbl-source-type-composition reports the current source-type composition. This table is included to prevent the pilot from implying representativeness it does not yet possess: the corpus is transparent, but it is not yet population-representative.
+
+```{r}
+#| label: tbl-source-type-composition
+#| tbl-cap: "Pilot itinerary-source composition by public source type."
+kable(source_type_table, align = "lrr")
+```
+
+As shown in @tbl-source-type-composition, the pilot corpus is source-diverse but small. The target for a full validation study should be at least 200 itineraries, 1,500 transitions, and 100 or more nodes, stratified by platform type, itinerary duration, tourist market segment, and geographic corridor. The current results are therefore interpreted as pilot evidence for method feasibility and structural coherence, not as final representative estimates of Cebu tourist movement.
+
+## Data Sources and Data Products
+
+The pilot dataset is organized into six linked data products. @tbl-method-data-products summarizes the analytical role of each file and shows how the workflow moves from public traces to Markov-ready data. The table is important because it makes the study auditable: a reader can distinguish the source inventory from the attraction gazetteer, the itinerary sequence layer, the directed edge list, the probability matrix, and the network-role outputs.
+
+```{r}
+#| label: tbl-method-data-products
+#| tbl-cap: "Reproducible data products used in the Cebu tourist-mobility pilot dataset."
+method_data_products <- tibble::tribble(
+  ~`Data product`, ~`Current size`, ~`Analytical purpose`,
+  "cebu_sources.csv", paste0(n_sources, " public source records"), "Documents URLs, source type, access date, and source notes.",
+  "cebu_nodes.csv", paste0(n_nodes, " attraction/gateway nodes"), "Defines the state space for the Markov model and the vertices for the directed network.",
+  "cebu_itinerary_sequences.csv", paste0(n_sequence_records, " ordered stop records across ", n_itineraries, " itineraries"), "Stores source-backed attraction order used to infer adjacent transitions.",
+  "cebu_transition_edges.csv", paste0(n_edges, " unique directed edges"), "Counts origin-destination transitions and records source support and distance.",
+  "cebu_transition_matrix_long.csv", paste0(n_edges, " transition-probability records"), "Normalizes outgoing edge weights into Markov transition probabilities.",
+  "cebu_node_roles.csv", paste0(n_nodes, " node-role records"), "Reports provisional entry, bridge, terminal, and intermediate roles using directed network metrics."
+)
+
+kable(method_data_products, align = "lll")
+```
+
+The source layer combines official tourism pages, open travel guides, public itinerary pages, attraction guides, and OSM/Overpass data. The current pilot deliberately avoids bulk scraping restricted review platforms. Review sites may be incorporated later as aggregate popularity or validation indicators, but the movement backbone is built from public itinerary sequences. This choice reduces privacy risk and improves reproducibility, while acknowledging that public itineraries are representational traces rather than complete behavioral records.
+
+## Attraction-Node Construction
+
+Attraction nodes were built as a Cebu tourism gazetteer. Candidate nodes were seeded from public Cebu tourism knowledge, official tourism pages, public guides, and OSM/Overpass attraction-related tags. Nodes were retained when they represented one of the following: a gateway, an attraction, a route base, or a tourism-relevant cluster. Examples include Mactan-Cebu International Airport, Cebu Port, Magellan's Cross, Basilica Minore del Santo Nino, Fort San Pedro, Moalboal Town, Panagsama Beach, Kawasan Falls, Oslob Whale Shark Watching, Bantayan Island, and Malapascua Island.
+
+Each node contains a unique identifier, attraction name, municipality, tourism zone, category, latitude, longitude, and coordinate-source note. OSM is used as an open geospatial support layer, but it is not treated as complete or authoritative by itself. This follows the fitness-for-purpose logic in OSM research: volunteered geographic information can be useful for tourism analysis, but it must be evaluated against the specific purpose and cross-checked where possible [@bustamante2021osm; @grinberger2022osm].
+
+## Itinerary Encoding and Transition Extraction
+
+Public itineraries were encoded as ordered sequences. Each sequence has an itinerary ID, source ID, itinerary title, sequence order, node ID, and attraction name. The encoding rule is simple: when a source presents a plausible tourist route as $A \rightarrow B \rightarrow C$, the dataset records two adjacent transitions, $A \rightarrow B$ and $B \rightarrow C$. This converts qualitative route descriptions into a directed edge list.
+
+The transition-extraction procedure uses adjacent stops because the research question concerns probable movement between attractions, not merely co-occurrence within the same destination. A co-occurrence-only method would record that Magellan's Cross and Fort San Pedro both appear in Cebu City itineraries, but it would not preserve route order. The adjacent-transition approach keeps sequential structure and is therefore better aligned with Markov-chain modeling.
+
+## Transition Weighting and Markov Matrix Construction
+
+For each directed edge $i \rightarrow j$, the pilot dataset computes a transition count and source diversity. The transition count records how often the edge appears across encoded itineraries. Source diversity records how many distinct public sources support the edge. The pilot transition weight is defined as:
+
+$$w_{ij} = c_{ij} \times \{1 + 0.15(s_{ij} - 1)\}$$
+
+where $c_{ij}$ is the transition count and $s_{ij}$ is the number of distinct source IDs supporting the edge. The source-diversity adjustment is intentionally modest. It rewards transitions that appear across more than one source without allowing source diversity to overwhelm repeated itinerary evidence.
+
+The Markov transition probability is then computed by row-normalizing outgoing weights:
+
+$$P_{ij} = \frac{w_{ij}}{\sum_j w_{ij}}$$
+
+where $P_{ij}$ is the probability of moving from origin node $i$ to destination node $j$. This produces a directed transition matrix in which each origin's outgoing probabilities sum to one, except for nodes with no outgoing transition evidence. The resulting matrix is interpreted as a public-itinerary transition surface. It estimates the probability structure implied by public route representations rather than the literal probability of an observed tourist's next stop.
+
+## Network-Role Analysis
+
+The transition matrix is converted into a directed network in which nodes represent Cebu attractions/gateways and edges represent weighted transitions. Network measures are then used to classify provisional node roles. In-degree and weighted incoming flow indicate how often a node is reached from other nodes. Out-degree and weighted outgoing flow indicate whether a node redistributes movement onward. Betweenness centrality indicates whether a node lies between other parts of the route system. PageRank provides a complementary measure of directional importance in the transition network. These measures are consistent with tourism-network studies that use centrality to identify prominent, connective, or strategically positioned tourism nodes [@han2018intradestination; @ding2024motif; @amen2025centrality].
+
+The provisional role categories are:
+
+1.  **Entry/source nodes**: nodes with strong outgoing support and limited incoming support.
+2.  **Bridge nodes**: nodes with relatively high betweenness or strategic connection across corridors.
+3.  **Terminal or sink-leaning nodes**: nodes with incoming support but limited onward transition evidence.
+4.  **Intermediate nodes**: nodes with balanced incoming and outgoing connectivity.
+
+These categories are analytical heuristics, not fixed ontological labels. A node's role may change when the itinerary corpus expands, review-derived validation is added, or seasonality is modeled. The goal is to identify candidate roles for interpretation and further validation.
+
+## Computational Diagnostics
+
+Beyond the transition matrix and node-role table, the analysis computes diagnostic outputs for stationarity, transition concentration, entropy, and spatial aggregation. @tbl-computational-diagnostics lists these outputs and their analytical use. The table is included to make the computational workflow explicit: later results should draw from these files rather than from ad hoc calculations.
+
+```{r}
+#| label: tbl-computational-diagnostics
+#| tbl-cap: "Computed diagnostic outputs generated from the Cebu Markov transition network."
+kable(diagnostic_products, align = "lll")
+```
+
+The stationary distribution is computed as a sensitivity diagnostic using a self-retaining assumption for nodes with no outgoing transition evidence. This assumption prevents probability leakage from terminal nodes, but it also means that high stationary probability may reflect terminality in the pilot corpus rather than long-run tourist preference. For that reason, stationary results are interpreted alongside role classification, outgoing entropy, and concentration metrics. Origin-level entropy and probability Gini evaluate whether an origin disperses movement across multiple destinations or sends most probability mass to one next stop. Zone and municipality concentration tables aggregate weighted activity so that spatial justice claims can be tested at policy-relevant geographic scales.
+
+## Statistical and Robustness Procedures
+
+To address the audit concern that the pilot could remain purely descriptive, the analysis adds seven validation-oriented procedures. First, a structural mobility regression models logged transition count as a function of logged distance, same-zone membership, gateway-origin status, and same-category status while excluding source diversity. Second, a visibility mediation regression models logged source diversity as an observation-process outcome. Third, bootstrap resampling of itinerary sequences estimates stability intervals for the strongest transition probabilities. Fourth, leave-one-source-out analysis tests whether top transitions are dominated by a single public source. Fifth, first-order and second-order Markov models are compared using smoothed predictive log likelihood and perplexity on observed triplets. Sixth, random edge-assignment null networks test whether observed same-zone concentration and degree concentration exceed what would be expected from random route linkage. Seventh, sparse-edge sensitivity removes low-count transitions to evaluate how quickly the network fragments.
+
+These procedures do not eliminate sampling bias. They expose it. If a transition disappears under bootstrap resampling, shifts sharply when one source is removed, or depends strongly on source diversity, the study treats that transition as less reliable. This turns reproducibility from a procedural claim into an epistemic test: a biased public corpus can be reproduced, but its limitations must also be measured.
+
+## Representational Fidelity Benchmarks
+
+The pilot operationalizes representational fidelity through five indicators: spatial coherence, network concentration, source diversity, bootstrap stability, and external validation. Spatial coherence is measured by comparing the observed share of same-zone transitions against 500 randomized networks that preserve the number of edges but randomly assign origins and destinations across the observed node set. Network concentration is measured by comparing observed degree Gini against the same null distribution. Source diversity and bootstrap stability are internal reliability indicators. External validation records whether the public-trace network has been benchmarked against independent aggregate mobility evidence.
+
+These indicators deliberately distinguish structural plausibility from behavioral truth. A public-trace network may score well on spatial coherence if it reproduces corridor-linked routing, yet still score poorly on source diversity or external validation if the pattern is driven by a narrow set of highly visible itinerary sources. This is why the analysis reports fidelity as a scorecard rather than as a single validity claim. The approach follows the broader caution in digital-trace mobility research: tracking, social-media, and user-generated data can reveal movement structure, but each data source carries its own access, selection, and representational limits [@griffin2020bias; @zheng2017gps].
+
+## Spatial Concentration and Dispersal Analysis
+
+Spatial concentration is evaluated by aggregating transition weights by tourism zone and municipality. If transition weight is dominated by Metro Cebu, Mactan, Moalboal, Oslob, Bantayan, or a small number of known nodes, the model suggests concentration in already visible tourism corridors. If transition weight is distributed across more municipalities and attraction categories, the model suggests greater dispersal.
+
+This step connects the computational model to the spatial justice framework. High-probability transitions are interpreted not only as mobility links but also as indicators of public route visibility. A heavily repeated corridor may indicate convenience and demand, but it may also reveal how tourism information repeatedly channels visitors toward already institutionalized destinations. Conversely, weakly connected municipalities may indicate places that remain peripheral in public route narratives even if they contain tourism resources.
+
+To avoid treating concentration as identical to justice, the analysis operationalizes spatial justice through municipality-level visibility indicators. For each municipality $m$, the visibility ratio is:
+
+$$V_m = \frac{T_m}{\sum_{k=1}^{n} T_k}$$
+
+where $T_m$ is the municipality's total incoming plus outgoing transition activity. The analysis then reports municipality visibility Gini, omission rate, and the transition-activity share held by the least visible half of municipalities. These indicators do not exhaust spatial justice, but they convert the justice claim into a measurable distributional question. Tourism-accessibility research similarly links transport and route structures to the possibility that rural or peripheral destinations can be excluded from tourism benefits [@tomej2019accessibility].
+
+## Reproducibility Workflow
+
+The study is implemented as a reproducible Quarto and R workflow. The dataset-building scripts generate raw source-access records, the OSM/Overpass audit file, cleaned CSV tables, transition edges, Markov matrices, and node-role outputs. The manuscript reads those processed files directly, so reported counts and tables are computed from the dataset rather than typed manually. The main R packages used in the manuscript are `readr`, `dplyr`, `tidyr`, `stringr`, and `knitr`; the network preprocessing script uses `networkx` in Python to compute graph indicators before the results are read into the Quarto document.
+
+All pertinent reproducibility materials for the paper, including the Quarto manuscript and presentation sources, rendered HTML/PDF outputs, data files, scripts, figures, bibliography, and citation style, are archived in a public GitHub repository: <https://github.com/dddorado/markov-chain-tourism-model>. The rendered manuscript and AJ presentation are also published through GitHub Pages at <https://dddorado.github.io/markov-chain-tourism-model/>.
+
+Reproducibility is treated as part of the method rather than as a supplemental convenience. Each source has an access date, each itinerary sequence has a source ID, each edge preserves source and itinerary support, and each probability is produced by an explicit formula. This structure allows later researchers to expand, remove, or reweight sources and then regenerate the transition matrix.
+
+## Reliability, Validity, and Ethical Considerations
+
+The study uses publicly accessible tourism information and open geospatial data. It does not collect private GPS traces, mobile-phone records, or personally identifying reviewer histories. This is a deliberate ethical design choice. Digital-footprint research can reveal meaningful tourism patterns [@girardin2008footprinting], but tourism mobility research must balance analytical value against privacy, consent, platform-governance concerns, and representational inequity. The present dataset therefore operates at the attraction and source level rather than at the individual level.
+
+The study also avoids presenting public itinerary data as demographically representative. Public travel guides and blogs may overrepresent English-language content, digitally visible attractions, commercially packaged routes, and tourists who use online planning resources. These biases are not treated as defects to hide; they are part of the object of study. Because the paper asks how public tourism information represents Cebu movement, the visibility bias of public sources is analytically relevant. Still, the findings should be interpreted as a model of represented mobility, not a census of all tourist movement in Cebu. A full-scale version should add dual-coder itinerary extraction, alias-resolution logs, uncertainty flags for ambiguous stops, reconciliation records, and an inter-coder reliability threshold such as Cohen's kappa above 0.80 before making stronger inferential claims.
+
+## Methodological Limitations
+
+The pilot dataset has three major limitations. First, the current corpus is small and should be expanded from the pilot set to a larger itinerary sample before final inferential claims are made. Second, the model is first-order: it assumes the next attraction depends only on the current attraction, whereas actual tourist movement also depends on trip length, travel party, budget, transport mode, time of day, weather, seasonality, and prior stops. Third, public itinerary sources may reproduce mainstream tourism routes and underrepresent informal, local, domestic, or community-based itineraries.
+
+These limitations are partly methodological and partly substantive. They do not invalidate the approach, but they define its interpretation. The model is strongest as a reproducible reconstruction of public route structure and weakest as a direct behavioral estimate of individual movement. The next empirical stage should therefore expand the itinerary corpus, add source-type sensitivity analysis, compare weighted and unweighted transition matrices, and incorporate official or compliant aggregate validation indicators where available.
+
+# Results
+
+The Results are organized around one cumulative argument rather than a list of diagnostics. First, the public-trace network is structured: it contains corridor-linked transition patterns rather than random attraction pairings. Second, it is concentrated: represented activity privileges a small number of zones, municipalities, and route anchors. Third, visibility mediates representation: digitally recurrent nodes and source-supported edges shape the observed network. Fourth, the reconstruction is partially stable but incomplete: leading structures persist under some checks, while sparse edges and absent external validation limit behavioral inference.
+
+## Dataset Characteristics and Source Imbalance
+
+The pilot dataset contains `r n_itineraries` itineraries, with a mean of `r round(mean_itinerary_stops, 2)` stops and a median of `r median_itinerary_stops` stops per itinerary. The source composition matters because the paper's object is not an unbiased population of tourists but a public representation of route structure. @fig-itinerary-lengths shows the distribution of itinerary length, while @tbl-source-type-composition in the Methodology documents the source-type balance.
+
+```{r}
+#| label: fig-itinerary-lengths
+#| fig-cap: "Distribution of stop counts across encoded Cebu pilot itineraries."
+itinerary_lengths |>
+  ggplot(aes(x = stop_count)) +
+  geom_histogram(binwidth = 1, boundary = 0.5, fill = "#6b6f92", color = "white") +
+  scale_x_continuous(breaks = seq(2, max(itinerary_lengths$stop_count), 1)) +
+  labs(x = "Stops per itinerary", y = "Number of itineraries") +
+  theme_minimal(base_size = 11)
+```
+
+@fig-itinerary-lengths shows that the current corpus is composed mainly of short to medium itinerary sequences. This limits higher-order sequence modeling because many itineraries do not contain enough stops to support rich dependency estimation. The figure therefore supports the audit's concern: the dataset is appropriate for pilot transition reconstruction but underpowered for strong population-level inference.
+
+## Claim 1: The Network Is Structured
+
+The Cebu pilot network contains `r n_nodes` attraction or gateway nodes and `r n_edges` unique directed transitions. The directed network density is `r round(network_density_value, 3)`, indicating a sparse route structure rather than a fully connected attraction system. This is substantively meaningful: public itinerary evidence does not connect every attraction to every other attraction. Instead, it identifies a limited set of represented corridors. This pattern is consistent with tourism-network research that treats flows as structured relations among nodes rather than as undifferentiated attraction lists [@han2018intradestination; @ding2024motif].
+
+The highest-frequency transitions are reported in @tbl-results-top-transitions. The table is read as evidence of repeated route representation: transitions with larger counts and source diversity appear more consistently across public itinerary sources.
+
+```{r}
+#| label: tbl-results-top-transitions
+#| tbl-cap: "Top directed Cebu attraction-to-attraction transitions by itinerary frequency and source support."
+kable(result_top_transitions, align = "llrrrr")
+```
+
+As shown in @tbl-results-top-transitions, the strongest transitions form two dominant clusters. The first is the Metro Cebu heritage sequence, especially Magellan's Cross to Basilica Minore del Santo Nino and Basilica Minore del Santo Nino to Fort San Pedro. The second is the South Cebu nature/adventure sequence around Moalboal, Badian, and Kawasan Falls. These results suggest that public Cebu itineraries organize movement less as province-wide exploration and more as corridor-based progression through recognizable clusters.
+
+@fig-cebu-network-map places these same directed transitions onto the Cebu map. This spatial overlay is useful because it shows whether the transition matrix is merely a list of strong pairs or whether it forms recognizable geographic corridors.
+
+```{r}
+#| label: fig-cebu-network-map
+#| fig-cap: "Directed Cebu tourist-mobility transition network overlaid on an OpenStreetMap basemap."
+knitr::include_graphics(network_map_path)
+```
+
+@fig-cebu-network-map shows three spatial patterns. First, Metro Cebu forms a compact cluster of short-distance heritage and gateway transitions. Second, South Cebu appears as a long corridor linking Cebu City departure points with Moalboal, Badian, Kawasan Falls, Dalaguete, and Oslob. Third, North Cebu and island destinations appear as more weakly connected extensions from the main route system. This visual evidence supports the network interpretation above: the pilot dataset does not describe evenly distributed mobility, but a corridor-based public representation of Cebu tourism.
+
+## Claim 2: The Network Is Concentrated
+
+Zone-level aggregation shows whether the transition system disperses activity across Cebu or concentrates it in a few tourism geographies. @fig-zone-concentration visualizes each zone's share of total weighted transition activity, combining incoming and outgoing activity. This figure is central to the spatial justice question because concentration in a few zones indicates that public route narratives repeatedly direct attention toward already visible tourism corridors.
+
+```{r}
+#| label: fig-zone-concentration
+#| fig-cap: "Share of total weighted transition activity by Cebu tourism zone."
+zone_concentration |>
+  mutate(zone = reorder(zone, share_of_total_edge_weight)) |>
+  ggplot(aes(x = share_of_total_edge_weight, y = zone)) +
+  geom_col(fill = "#2f6f73", width = 0.72) +
+  scale_x_continuous(labels = function(x) paste0(round(x * 100), "%")) +
+  labs(x = "Share of total weighted transition activity", y = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+@fig-zone-concentration shows that South Cebu accounts for `r round(south_cebu_share * 100, 1)`% of total weighted transition activity, followed by Metro Cebu at `r round(metro_cebu_share * 100, 1)`%. The zone-level Gini coefficient is `r round(zone_gini_value, 3)`, and the zone-level Herfindahl-Hirschman Index is `r round(zone_hhi_value, 3)`. These values indicate a concentrated pilot network. In spatial justice terms, the represented Cebu route system favors a small number of highly legible corridors rather than evenly distributing itinerary attention across the province. This aligns with broader concerns that tourism concentration and deconcentration are policy-relevant features of sustainable destination management [@lim2022deconcentration; @tomassini2022spatialjustice].
+
+## Municipality Visibility and Spatial Justice Indicators
+
+Zone concentration alone is not sufficient to support a spatial justice interpretation. @tbl-municipality-visibility-justice therefore reports municipality-level visibility ratios, transition activity, node counts, and omission status. The table operationalizes whether public route representation is distributed across municipalities or concentrated in a small subset of places.
+
+```{r}
+#| label: tbl-municipality-visibility-justice
+#| tbl-cap: "Municipality visibility indicators for evaluating spatial concentration and omission in the Cebu public-trace network."
+kable(municipality_justice_table, align = "lrrrl")
+```
+
+@tbl-municipality-visibility-justice shows a highly uneven municipal distribution. The municipality visibility Gini is `r round(municipality_visibility_gini_value, 3)`, the omission rate is `r round(municipality_omission_rate * 100, 1)`%, and the least visible half of municipalities accounts for only `r round(bottom_half_visibility_share * 100, 1)`% of total represented transition activity. This does not prove tourism injustice by itself, but it makes the spatial justice claim empirically accountable: public route narratives concentrate attention in a limited municipal set while leaving some attraction-bearing municipalities weakly represented or absent from transition flow.
+
+## Node Roles: Entry, Bridge, and Terminal Patterns
+
+The node-role analysis distinguishes attractions that receive movement, redistribute movement, bridge corridors, or terminate routes. @tbl-results-node-roles reports the highest-ranked nodes by betweenness and PageRank, while @fig-role-summary summarizes the distribution of provisional roles across the full node set. These two displays should be read together: @tbl-results-node-roles identifies influential individual nodes, while @fig-role-summary shows the overall structure of role classification.
+
+```{r}
+#| label: tbl-results-node-roles
+#| tbl-cap: "Top Cebu nodes by network-role indicators."
+kable(result_top_roles, align = "lllrrrr")
+```
+
+```{r}
+#| label: fig-role-summary
+#| fig-cap: "Distribution of provisional node roles in the Cebu transition network."
+role_summary |>
+  mutate(provisional_role = str_to_title(provisional_role),
+         provisional_role = reorder(provisional_role, node_count)) |>
+  ggplot(aes(x = node_count, y = provisional_role)) +
+  geom_col(fill = "#7c5a2b", width = 0.72) +
+  labs(x = "Number of nodes", y = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+@tbl-results-node-roles indicates that key heritage and South Cebu nodes occupy the most strategic positions in the pilot network. This supports the interpretation that Cebu's public route system is organized around a small number of connectors and recognizable itinerary anchors. @fig-role-summary further shows that bridge and intermediate roles dominate the pilot classification, while a smaller number of terminal and source-like nodes structure the beginnings and endings of routes. This result supports the second research question: Cebu's mobility network is not flat. Attractions differ in whether they introduce movement, connect corridors, or absorb itineraries.
+
+## Origin-Level Dispersion and Deterministic Next Stops
+
+The transition matrix also reveals how much choice is represented after each origin node. A simple maximum-probability plot can be misleading because origins with only one observed outgoing edge are automatically assigned 100%. @fig-origin-dispersion therefore excludes single-edge origins and plots only origins with at least two represented onward destinations. High values indicate a dominant next stop even when alternatives exist in the pilot corpus.
+
+```{r}
+#| label: fig-origin-dispersion
+#| fig-cap: "Dominant outgoing transition probabilities among Cebu origins with at least two represented onward destinations."
+origin_diagnostics |>
+  filter(out_degree > 1) |>
+  arrange(desc(top_transition_probability), desc(out_degree)) |>
+  slice_head(n = 15) |>
+  mutate(attraction = reorder(attraction, top_transition_probability),
+         `Outgoing destinations` = factor(out_degree)) |>
+  ggplot(aes(x = top_transition_probability, y = attraction, fill = `Outgoing destinations`)) +
+  geom_col(width = 0.72) +
+  geom_vline(xintercept = 0.5, linetype = "dashed", color = "#777777", linewidth = 0.35) +
+  scale_x_continuous(labels = function(x) paste0(round(x * 100), "%"), limits = c(0, 1)) +
+  scale_fill_brewer(palette = "Blues", direction = 1) +
+  labs(x = "Largest outgoing transition probability", y = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid.major.y = element_blank(),
+        legend.position = "bottom")
+```
+
+@fig-origin-dispersion shows that dominance is more nuanced once single-edge origins are removed. Some multi-destination origins still have a clear leading next stop, while others distribute represented movement more evenly across alternatives. This does not mean tourists have no real-world alternatives. It means that public itinerary sources encode some places as fixed sequence points and others as branching route bases. This result strengthens the methodological argument for using ordered transitions rather than unordered co-occurrence: the order itself carries information about how Cebu routes are represented.
+
+## Artificial Retention Sensitivity
+
+The stationary distribution is downgraded to an artificial retention sensitivity diagnostic. It is not used as evidence of long-run destination dominance. Because the pilot network is sparse, non-ergodic, representational, and terminal-heavy, the self-retaining terminal-node assumption is an analytical closure device rather than a behavioral assumption. @tbl-results-stationary reports the nodes where probability mass accumulates under that artificial closure.
+
+```{r}
+#| label: tbl-results-stationary
+#| tbl-cap: "Highest stationary-probability nodes under the pilot self-retaining terminal-node assumption."
+kable(result_stationary, align = "lllr")
+```
+
+@tbl-results-stationary is therefore interpreted only as a terminal-retention stress test. The leading nodes are not necessarily the most visited attractions in Cebu; they are nodes where the current transition evidence tends to terminate or retain probability after artificial closure. This diagnostic is retained because it exposes route endings, but it is deliberately excluded from the paper's core success criteria. In Markov-based tourist-movement analysis, this caution is important because richer temporal data can change the interpretation of movement probabilities [@xia2011semimarkov; @munoz2019historic].
+
+## Regression Decomposition: Structure and Visibility
+
+The previous combined driver model risked circularity because source diversity is partly an observation-process variable. The revised analysis therefore separates the statistical architecture into two models. Model A is a structural mobility model: it predicts logged transition count using distance, same-zone membership, gateway-origin status, and attraction-category similarity, excluding source diversity. @tbl-structural-mobility-model reports these coefficients.
+
+```{r}
+#| label: tbl-structural-mobility-model
+#| tbl-cap: "Structural mobility model predicting represented transition frequency without source-diversity predictors."
+kable(structural_model_table, align = "lrrr")
+```
+
+@tbl-structural-mobility-model shows that the structural model explains only a modest share of edge-level variation, with R-squared = `r round(structural_model_r2, 3)`. This is substantively important. Distance, same-zone membership, gateway origin, and category similarity do not by themselves explain most transition recurrence in the pilot corpus. H1 therefore receives weak support, while the stronger corridor evidence comes from the null-model comparison reported later rather than from this small edge-level regression.
+
+Model B is a visibility mediation model: it predicts logged source diversity using spatial and attraction-position indicators. @tbl-visibility-mediation-model reports this model. Here, the outcome is not transition frequency; it is the degree to which an edge is reproduced across sources. This separation reflects the theory more faithfully: visibility mediates the observed network rather than simply replacing spatial structure as a predictor.
+
+```{r}
+#| label: tbl-visibility-mediation-model
+#| tbl-cap: "Visibility mediation model predicting edge-level source diversity as an observation-process outcome."
+kable(visibility_model_table, align = "lrrr")
+```
+
+@tbl-visibility-mediation-model has R-squared = `r round(visibility_model_r2, 3)`, indicating that visibility recurrence is only partially explained by the available spatial and attraction-position variables. This result supports H3 cautiously: digitally prominent edges matter, but the pilot cannot yet fully explain why certain transitions become multi-source public knowledge. A larger corpus should model visibility with richer platform indicators, search prominence, review density, language, and source-type strata.
+
+## Claim 3: Visibility Mediates Representation
+
+The audit emphasizes that attraction visibility, node centrality, and transition dependence are distinct. The pilot therefore computes a node-level visibility score from source count, itinerary recurrence, and stop frequency. @tbl-visibility-scores reports the highest-scoring attractions. These values do not measure actual visitation; they measure how strongly each attraction appears in the public route corpus.
+
+```{r}
+#| label: tbl-visibility-scores
+#| tbl-cap: "Highest node-level attraction visibility scores in the Cebu public-itinerary corpus."
+kable(visibility_table, align = "llrrrl")
+```
+
+@tbl-visibility-scores shows that Moalboal Town, Kawasan Falls, Mactan-Cebu International Airport, Cebu South Bus Terminal, Magellan's Cross, and Oslob Whale Shark Watching are among the most visible nodes in the public-trace layer. This pattern is substantively plausible because these places function as route bases, gateways, iconic heritage sites, or highly marketed activity anchors. It also demonstrates the core bias risk: a visible node may look central because it is repeatedly documented, not necessarily because it dominates total tourist movement.
+
+```{r}
+#| label: fig-visibility-scores
+#| fig-cap: "Top attraction visibility scores based on source recurrence, itinerary recurrence, and stop frequency."
+visibility_table |>
+  mutate(`Attraction` = reorder(`Attraction`, `Visibility score`)) |>
+  ggplot(aes(x = `Visibility score`, y = `Attraction`)) +
+  geom_col(fill = "#0f5b75", width = 0.72) +
+  scale_x_continuous(limits = c(0, 1)) +
+  labs(x = "Visibility score", y = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+@fig-visibility-scores makes the visibility gradient clear. The steep decline after the most recurrent nodes supports the interpretive observation that visibility-mediated attractions may have inflated apparent centrality relative to peripheral low-visibility nodes. The result should not be read as a popularity ranking of Cebu attractions. It is a diagnostic of the public information environment that shapes the observed transition network.
+
+## Claim 4: The Network Is Partially Stable but Incomplete
+
+The audit correctly notes that a first-order Markov model should not be assumed without checking whether higher-order dependencies matter. @tbl-markov-order-comparison compares first-order and second-order models using smoothed predictive log likelihood and perplexity across observed triplets.
+
+```{r}
+#| label: tbl-markov-order-comparison
+#| tbl-cap: "Pilot comparison of first-order and second-order Markov sequence models."
+kable(markov_order_table, align = "lrrr")
+```
+
+@tbl-markov-order-comparison shows that the first-order model has lower perplexity than the second-order model in the current pilot corpus. This does not prove that tourist movement is truly first-order. Rather, it indicates that the present dataset is too small and sparse for the second-order model to improve predictive performance. The first-order specification is therefore retained as a parsimonious pilot model, with the condition that a larger corpus should repeat the comparison.
+
+Bootstrap and leave-one-source-out diagnostics further evaluate transition stability. @tbl-bootstrap-stability reports uncertainty intervals for leading transitions, and @tbl-leave-one-source-out identifies which source exclusions change top-edge probabilities the most.
+
+```{r}
+#| label: tbl-bootstrap-stability
+#| tbl-cap: "Bootstrap stability of leading Cebu transition probabilities across 500 itinerary resamples."
+kable(bootstrap_table, align = "lrrrrr")
+```
+
+```{r}
+#| label: tbl-leave-one-source-out
+#| tbl-cap: "Leave-one-source-out sensitivity for leading Cebu transition probabilities."
+kable(loo_table, align = "lrrr")
+```
+
+@tbl-bootstrap-stability shows that some transitions, such as deterministic heritage or canyoneering links, remain stable across bootstrap resamples, while others have wide intervals because the corpus is small. @tbl-leave-one-source-out shows that excluding major guide sources changes probabilities more than excluding one-off sources, although correlations remain high for the leading transition vector. Together, these diagnostics support H4: sparse and source-dependent transitions should be treated as less reliable than transitions repeated across multiple sources.
+
+## Null Network and Sparse-Edge Validation
+
+The null-model analysis evaluates whether the observed transition network is more spatially coherent and more concentrated than a random public-route graph of the same size. @tbl-null-network-summary reports the observed metrics against the null distributions. This table is the strongest internal validation test in the pilot because it asks whether the Cebu network has structure beyond random edge assignment.
+
+```{r}
+#| label: tbl-null-network-summary
+#| tbl-cap: "Observed Cebu transition-network metrics compared with 500 random edge-assignment null networks."
+kable(null_network_table, align = "lrrrrr")
+```
+
+@tbl-null-network-summary shows that the observed same-zone transition share is much higher than the random expectation, and the observed degree Gini is also above the null mean. In practical terms, the public-trace network is not just a random set of attraction pairs. It concentrates transitions within recognizable tourism zones and around selected nodes. This strengthens the structural component of representational fidelity and supports H2. However, the null model does not prove behavioral representativeness; it only shows that the public-trace structure is spatially organized.
+
+Sparse-edge sensitivity tests whether the network depends on many one-off transitions. @tbl-sparse-edge-sensitivity reports how many edges and nodes remain when transitions must appear at least one, two, three, or four times.
+
+```{r}
+#| label: tbl-sparse-edge-sensitivity
+#| tbl-cap: "Sparse-edge sensitivity of the Cebu transition network under increasing minimum transition-count thresholds."
+kable(sparse_sensitivity_table, align = "rrrrr")
+```
+
+@tbl-sparse-edge-sensitivity shows that the network fragments quickly when low-count transitions are removed. Requiring at least two observations retains only a minority of edges, while stricter thresholds leave a much smaller backbone. This finding is important for publication positioning: the pilot has coherent structure, but its edge-level inference remains fragile. It can support a methodological demonstration and a bounded structural interpretation, but it should not be used for precise route forecasting.
+
+The combined fidelity scorecard is reported in @tbl-fidelity-scorecard and visualized in @fig-fidelity-scorecard. The table and figure separate what the current pilot does well from what it cannot yet establish.
+
+```{r}
+#| label: tbl-fidelity-scorecard
+#| tbl-cap: "Representational fidelity scorecard for the Cebu public-trace mobility pilot."
+kable(fidelity_table, align = "lrl")
+```
+
+```{r}
+#| label: fig-fidelity-scorecard
+#| fig-cap: "Representational fidelity dimensions scored from internal diagnostics and external validation availability."
+fidelity_table |>
+  mutate(`Fidelity dimension` = reorder(`Fidelity dimension`, Score)) |>
+  ggplot(aes(x = Score, y = `Fidelity dimension`)) +
+  geom_col(fill = "#7a4f9f", width = 0.72) +
+  scale_x_continuous(limits = c(0, 1)) +
+  labs(x = "Diagnostic score", y = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+As @tbl-fidelity-scorecard and @fig-fidelity-scorecard show, the pilot scores strongly on spatial coherence and network concentration, moderately on bootstrap stability, weakly on source diversity, and zero on external validation. This is the key evidentiary balance of the study. Public itinerary traces can reconstruct a spatially meaningful Cebu route representation, but the current dataset remains pilot-scale and unbenchmarked against independent observed mobility data.
+
+## Summary of Findings
+
+The results answer the revised research questions provisionally. First, public itinerary traces produce a coherent transition structure dominated by Cebu City heritage routes and South Cebu adventure/marine routes. Second, the structural mobility model has limited explanatory power at the pilot scale, while the null model provides stronger evidence that same-zone concentration is higher than expected from random linkage. Third, municipality visibility indicators show that represented mobility is unevenly distributed across Cebu municipalities. Fourth, visibility and repeated source support explain much of the observed concentration, which means the network is both a mobility representation and a visibility artifact. Fifth, robustness diagnostics show that some transitions are stable but that sparse edges and absent external validation limit representative inference.
+
+These findings should be interpreted as pilot evidence. They show that public digital traces are sufficient to construct a coherent and reproducible Cebu transition network, but they also show where the dataset must be strengthened. The next analytical step is to expand the itinerary corpus, compare source-type-specific matrices, and test whether the concentration pattern persists after adding more LGU, domestic-tourist, transport, and review-derived validation data.
+
+# Discussion
+
+## Public Traces as Representational Mobility Evidence
+
+The Cebu pilot demonstrates that public digital traces can be transformed into a coherent attraction-to-attraction mobility representation. This is the paper's central methodological finding. The dataset does not observe tourists directly, but it does capture how public tourism information represents plausible tourist movement. In data-constrained tourism systems, this is a useful middle position between two extremes: relying only on aggregate visitor arrivals or requiring inaccessible GPS/mobile-phone traces. Prior studies show that user-generated content, travel blogs, and digital footprints can support tourist-mobility inference [@girardin2008footprinting; @jin2017ugc; @gao2019blogs; @cao2022digitalfootprints]. The Cebu analysis extends that logic by making the public-trace workflow reproducible, explicitly Markovian, and explicitly tested for instability.
+
+This result should be interpreted carefully. Public itineraries are not neutral behavioral records. They are curated, commercially influenced, language-specific, and platform-visible representations of mobility. Yet this bias is not merely a limitation; it is part of the phenomenon. If public tourism information repeatedly directs tourists through Cebu City heritage nodes and South Cebu adventure nodes, then the public information environment itself may help reproduce those corridors. The method therefore measures represented mobility, not total mobility. This framing directly addresses the central validity problem: the study evaluates public-trace fidelity and distortion rather than assuming behavioral equivalence.
+
+The fidelity evidence clarifies the scope of that claim. @tbl-null-network-summary shows that the Cebu public-trace network has stronger corridor coherence than a randomized edge network, while @tbl-sparse-edge-sensitivity shows that much of the edge set remains thinly supported. This means the pilot is structurally meaningful but not behaviorally definitive. The appropriate claim is that public traces reconstruct a plausible and testable mobility representation, not that they estimate the true distribution of tourist movements in Cebu.
+
+## From Attraction Popularity to Route Structure
+
+The findings support a shift from attraction ranking to route-structure analysis. A conventional Cebu tourism study might identify Magellan's Cross, Kawasan Falls, Moalboal, Oslob, Bantayan, or Malapascua as important sites. The Markov-network approach asks a different question: how are those places linked in public route sequences? This matters because tourism benefits and pressures are distributed through movement, not simply through attraction existence.
+
+@tbl-discussion-claims summarizes the main interpretive claims that follow from the Results. The table links observed model patterns to planning implications, so it should be read as the bridge between statistical output and tourism governance.
+
+```{r}
+#| label: tbl-discussion-claims
+#| tbl-cap: "Interpretive claims and planning implications from the Cebu transition-network results."
+kable(discussion_claims, align = "lll")
+```
+
+As shown in @tbl-discussion-claims, the strongest discussion point is that Cebu's represented mobility is corridor-based. South Cebu and Metro Cebu dominate the pilot transition activity, while north/east island routes and peripheral municipalities appear as weaker extensions. This does not mean those places are unimportant. It means they are less integrated into the public route sequences captured so far. For destination management, this distinction is useful: a peripheral place may need not only promotion but better route integration.
+
+The visibility diagnostics sharpen this interpretation. @tbl-visibility-scores and @fig-visibility-scores show that a small number of route bases, gateways, and iconic attractions dominate the public-trace corpus. These nodes may be important in real tourist movement, but the current evidence cannot separate actual visitation prominence from platform-mediated recurrence. For that reason, the discussion treats visibility as both an explanatory mechanism and a validity threat.
+
+## Spatial Justice and Concentrated Route Visibility
+
+The Results indicate spatial concentration rather than even dispersal. South Cebu and Metro Cebu together account for most weighted transition activity, and the map overlay shows the dominance of a southward corridor from Metro Cebu toward Moalboal, Badian, Kawasan Falls, and Oslob. The municipality indicators in @tbl-municipality-visibility-justice strengthen this interpretation by showing that represented transition activity is unevenly distributed at the local-government scale. This supports the spatial justice concern introduced earlier: tourism mobility can reinforce uneven visibility, uneven congestion, and uneven opportunity across destination space [@tomassini2022spatialjustice; @sheller2018mobilityjustice; @tomej2019accessibility].
+
+The Cebu case is not simply a story of "too many tourists" in one place. It is a story of how route visibility is structured. Metro Cebu's heritage core is compact and highly legible. South Cebu is legible as a sequence of adventure and marine attractions. North Cebu and island destinations are present, but their weaker connectivity suggests that they are represented as extensions or endpoints rather than as fully integrated circuits. This matters for spatial justice because places outside the dominant circuits may receive less public attention, weaker spillover, and fewer opportunities to participate in multi-stop tourism routes.
+
+## Entry, Bridge, and Terminal Nodes as Policy Objects
+
+The node-role findings make the mobility model actionable. Entry nodes such as airports, ports, and bus terminals are not merely infrastructure; they are route-shaping points. Bridge nodes are especially important because they determine whether movement remains concentrated or disperses. Terminal nodes indicate where public itineraries end, which may be beneficial for destination capture but limiting if the policy goal is wider regional distribution.
+
+Network studies in tourism show that centrality and node position can reveal the structure of tourist movement and attraction systems [@han2018intradestination; @ding2024motif; @amen2025centrality]. In Cebu, bridge and intermediate nodes should therefore be interpreted as intervention points. For example, if Moalboal functions as a base linking marine activities and Kawasan/Badian routes, then Moalboal is not just a destination; it is a redistribution point. If Oslob or island destinations appear as terminal nodes, then route design could ask whether onward links to nearby towns, heritage sites, or community-based attractions are desirable and feasible.
+
+## What the Model Can and Cannot Claim
+
+The model's strongest claim is structural: public itinerary data can generate a plausible, reproducible transition network. Its weaker claim is behavioral: the pilot cannot yet estimate actual tourist movement frequencies. This distinction is crucial for top-tier publication because it prevents overclaiming. The transition probabilities are conditional probabilities within a public itinerary corpus, not direct probabilities of all tourists' next stops.
+
+@fig-discussion-strengths visualizes this balance. It scores the current study high on reproducibility, spatial concentration signal, and policy interpretability, but lower on behavioral certainty and corpus completeness. The figure is not an empirical result about Cebu; it is a transparent assessment of evidentiary strength at the current pilot stage.
+
+```{r}
+#| label: fig-discussion-strengths
+#| fig-cap: "Interpretive strength and remaining evidence gaps in the Cebu pilot study."
+discussion_scores |>
+  mutate(Dimension = reorder(Dimension, Score)) |>
+  ggplot(aes(x = Score, y = Dimension)) +
+  geom_col(fill = "#3f7f5f", width = 0.72) +
+  scale_x_continuous(limits = c(0, 5), breaks = 0:5) +
+  labs(x = "Relative strength at pilot stage (0-5)", y = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+@fig-discussion-strengths clarifies the manuscript's argument. The pilot is already strong enough to demonstrate method feasibility and reveal a concentration pattern, but not yet strong enough to make population-level claims about all Cebu tourists. The next version should therefore expand the corpus, stratify sources, and validate against official or compliant aggregate indicators. This is consistent with prior tourist-mobility literature, which recognizes that higher-resolution movement data can improve inference while also raising access, cost, and privacy constraints [@xia2011semimarkov; @chantre2019traceability].
+
+The robustness results sharpen this caution. The first-order Markov model is retained because it is parsimonious and performs better than a sparse second-order model in the pilot comparison, not because tourist movement is assumed to be inherently memoryless. Likewise, the regression decomposition shows that structural predictors alone explain limited edge-level variation, while visibility recurrence must be modeled as part of the observation process. This is both a finding and a warning: source repetition may indicate stable route structure, but it may also indicate platform-mediated visibility. The next stage must therefore treat source diversity as a validity problem as much as a signal-strength measure.
+
+The scorecard in @tbl-fidelity-scorecard and @fig-fidelity-scorecard makes the same point quantitatively. The Cebu network performs well on internal spatial coherence and concentration tests, but the absence of external validation is decisive. Until the public-trace network is compared with compliant aggregate evidence such as attraction counts, visitor surveys, transport-flow data, or anonymized mobility traces, the paper should remain a methodological pilot. This boundary condition is not a weakness to conceal; it is the epistemic discipline that makes the contribution defensible.
+
+## Implications for Philippine Tourism Planning
+
+For Philippine tourism planning, the Cebu pilot suggests three uses. First, public-trace Markov networks can help LGUs and destination managers identify which places are functioning as route anchors, bridges, or endpoints. Second, the method can reveal whether public tourism promotion is encouraging dispersal or reinforcing already dominant corridors. Third, the workflow can be replicated in other Philippine tourism systems such as Bohol, Ilocos, Baguio-Benguet-La Union, Palawan, or Metro Manila-Rizal-Tagaytay.
+
+This is also where the method connects to governance. Destination management increasingly requires coordination across local, regional, and national levels, especially when tourism recovery and sustainable growth are policy goals [@oecd2022tourism]. A reproducible mobility-network workflow gives planners a way to discuss route structure with evidence rather than intuition alone. For Cebu, that means asking whether public route narratives can be redesigned to connect heritage towns, secondary attractions, transport nodes, and community-based destinations more deliberately.
+
+## Theoretical Contribution
+
+The central contribution is validation-oriented representational mobility reconstruction under data scarcity. Markov chains provide the formal language of transition probability, but the paper's contribution is not the Markov chain itself. The contribution is a framework for asking when public traces produce a non-random, geographically coherent, and partly stable representation of tourism mobility, and when they fail because of visibility bias, sparse evidence, or absent external validation.
+
+Network analysis and spatial justice support that central contribution. Network measures provide the structural language of nodes, bridges, and terminals, while spatial justice provides the critical language for asking who benefits from route concentration and who is left outside dominant mobility narratives. This keeps the theoretical claim focused: public tourism traces become useful not because they reveal total behavior, but because they make visible how tourism space is represented, routed, and potentially made uneven.
+
+The contribution is therefore validation-oriented rather than replacement-oriented. High-resolution GPS research shows why direct movement observation is valuable for prediction, but also why access, consent, and technical requirements can be difficult in destination-management settings [@zheng2017gps]. The Cebu workflow offers a lower-resource starting point: it identifies candidate corridors, bridge nodes, terminal nodes, and visibility distortions that can be tested later with stronger mobility evidence.
+
+# Conclusion
+
+This study asked whether publicly accessible itinerary traces and open geospatial data can reconstruct a defensible representation of tourist movement in Cebu under conditions of mobility-data scarcity. The answer is provisionally affirmative, but bounded: a public-trace mobility reconstruction is considered successful when it reproduces statistically non-random, geographically coherent, and bootstrap-stable transition structures consistent with independently recognizable tourism corridors, even in the absence of direct behavioral tracking data.
+
+The Cebu pilot meets part of that standard. The transition network is non-random, corridor-linked, and spatially concentrated; it identifies recognizable route structures around Metro Cebu and South Cebu; and several leading transitions remain stable under resampling. At the same time, the corpus is small, edge support is uneven, source diversity remains an observation-process problem, and no external behavioral benchmark is yet available.
+
+The study's main contribution is therefore not a definitive map of Cebu tourist movement. It is a reproducible validation framework for representational mobility reconstruction in data-scarce tourism systems. Future work should expand the itinerary corpus, stratify public sources, validate against compliant aggregate indicators, and test whether the same fidelity benchmarks hold across other Philippine destinations.

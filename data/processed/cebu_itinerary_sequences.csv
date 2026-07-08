@@ -1,0 +1,124 @@
+itinerary_id,source_id,itinerary_title,sequence_order,node_id,attraction
+IT001,GTP_CEBU_GUIDE,Day 1 Cebu City exploration,1,N001,Mactan-Cebu International Airport
+IT001,GTP_CEBU_GUIDE,Day 1 Cebu City exploration,2,N005,Magellan's Cross
+IT001,GTP_CEBU_GUIDE,Day 1 Cebu City exploration,3,N006,Basilica Minore del Santo Nino
+IT001,GTP_CEBU_GUIDE,Day 1 Cebu City exploration,4,N007,Fort San Pedro
+IT001,GTP_CEBU_GUIDE,Day 1 Cebu City exploration,5,N008,Plaza Independencia
+IT001,GTP_CEBU_GUIDE,Day 1 Cebu City exploration,6,N009,Cebu Heritage Monument
+IT001,GTP_CEBU_GUIDE,Day 1 Cebu City exploration,7,N013,Temple of Leah
+IT001,GTP_CEBU_GUIDE,Day 1 Cebu City exploration,8,N012,Cebu Taoist Temple
+IT001,GTP_CEBU_GUIDE,Day 1 Cebu City exploration,9,N014,Tops Lookout
+IT002,GTP_CEBU_GUIDE,Moalboal and island adventure branch,1,N003,Cebu South Bus Terminal
+IT002,GTP_CEBU_GUIDE,Moalboal and island adventure branch,2,N021,Moalboal Town
+IT002,GTP_CEBU_GUIDE,Moalboal and island adventure branch,3,N022,Panagsama Beach
+IT002,GTP_CEBU_GUIDE,Moalboal and island adventure branch,4,N023,Moalboal Sardine Run
+IT002,GTP_CEBU_GUIDE,Moalboal and island adventure branch,5,N024,Pescador Island
+IT002,GTP_CEBU_GUIDE,Moalboal and island adventure branch,6,N025,White Beach / Basdaku
+IT003,GTP_CEBU_GUIDE,Kawasan and canyoneering branch,1,N021,Moalboal Town
+IT003,GTP_CEBU_GUIDE,Kawasan and canyoneering branch,2,N026,Badian Canyoneering Area
+IT003,GTP_CEBU_GUIDE,Kawasan and canyoneering branch,3,N027,Kawasan Falls
+IT003,GTP_CEBU_GUIDE,Kawasan and canyoneering branch,4,N021,Moalboal Town
+IT004,GTP_CEBU_GUIDE,Oslob branch,1,N003,Cebu South Bus Terminal
+IT004,GTP_CEBU_GUIDE,Oslob branch,2,N031,Oslob Whale Shark Watching
+IT004,GTP_CEBU_GUIDE,Oslob branch,3,N033,Sumilon Island
+IT004,GTP_CEBU_GUIDE,Oslob branch,4,N032,Tumalog Falls
+IT005,GTP_MOALBOAL,Moalboal 3-day sample day 1,1,N003,Cebu South Bus Terminal
+IT005,GTP_MOALBOAL,Moalboal 3-day sample day 1,2,N021,Moalboal Town
+IT005,GTP_MOALBOAL,Moalboal 3-day sample day 1,3,N022,Panagsama Beach
+IT005,GTP_MOALBOAL,Moalboal 3-day sample day 1,4,N023,Moalboal Sardine Run
+IT005,GTP_MOALBOAL,Moalboal 3-day sample day 1,5,N022,Panagsama Beach
+IT006,GTP_MOALBOAL,Moalboal 3-day sample day 2,1,N021,Moalboal Town
+IT006,GTP_MOALBOAL,Moalboal 3-day sample day 2,2,N026,Badian Canyoneering Area
+IT006,GTP_MOALBOAL,Moalboal 3-day sample day 2,3,N027,Kawasan Falls
+IT006,GTP_MOALBOAL,Moalboal 3-day sample day 2,4,N021,Moalboal Town
+IT007,GTP_MOALBOAL,Moalboal 3-day sample day 3,1,N021,Moalboal Town
+IT007,GTP_MOALBOAL,Moalboal 3-day sample day 3,2,N024,Pescador Island
+IT007,GTP_MOALBOAL,Moalboal 3-day sample day 3,3,N021,Moalboal Town
+IT007,GTP_MOALBOAL,Moalboal 3-day sample day 3,4,N003,Cebu South Bus Terminal
+IT008,GTP_KAWASAN,Kawasan from Cebu City via Barili,1,N003,Cebu South Bus Terminal
+IT008,GTP_KAWASAN,Kawasan from Cebu City via Barili,2,N021,Moalboal Town
+IT008,GTP_KAWASAN,Kawasan from Cebu City via Barili,3,N027,Kawasan Falls
+IT009,GTP_KAWASAN,Kawasan from Oslob access,1,N031,Oslob Whale Shark Watching
+IT009,GTP_KAWASAN,Kawasan from Oslob access,2,N032,Tumalog Falls
+IT009,GTP_KAWASAN,Kawasan from Oslob access,3,N027,Kawasan Falls
+IT010,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Oslob,1,N001,Mactan-Cebu International Airport
+IT010,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Oslob,2,N031,Oslob Whale Shark Watching
+IT010,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Oslob,3,N033,Sumilon Island
+IT010,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Oslob,4,N032,Tumalog Falls
+IT010,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Oslob,5,N002,Cebu Port / Pier Area
+IT011,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Moalboal,1,N001,Mactan-Cebu International Airport
+IT011,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Moalboal,2,N021,Moalboal Town
+IT011,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Moalboal,3,N022,Panagsama Beach
+IT011,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Moalboal,4,N023,Moalboal Sardine Run
+IT011,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Moalboal,5,N027,Kawasan Falls
+IT011,GTP_CEBU_BOHOL,Cebu-Bohol Cebu day branch option Moalboal,6,N002,Cebu Port / Pier Area
+IT012,DETOURISTA_CEBU_ATTRACTIONS,Cebu city heritage cluster,1,N005,Magellan's Cross
+IT012,DETOURISTA_CEBU_ATTRACTIONS,Cebu city heritage cluster,2,N006,Basilica Minore del Santo Nino
+IT012,DETOURISTA_CEBU_ATTRACTIONS,Cebu city heritage cluster,3,N007,Fort San Pedro
+IT012,DETOURISTA_CEBU_ATTRACTIONS,Cebu city heritage cluster,4,N009,Cebu Heritage Monument
+IT012,DETOURISTA_CEBU_ATTRACTIONS,Cebu city heritage cluster,5,N010,Colon Street
+IT012,DETOURISTA_CEBU_ATTRACTIONS,Cebu city heritage cluster,6,N011,Carbon Market
+IT013,DETOURISTA_CEBU_ATTRACTIONS,Mactan heritage and resort cluster,1,N001,Mactan-Cebu International Airport
+IT013,DETOURISTA_CEBU_ATTRACTIONS,Mactan heritage and resort cluster,2,N016,Lapu-Lapu Shrine / Mactan Shrine
+IT013,DETOURISTA_CEBU_ATTRACTIONS,Mactan heritage and resort cluster,3,N017,Mactan Beach Resort Cluster
+IT013,DETOURISTA_CEBU_ATTRACTIONS,Mactan heritage and resort cluster,4,N018,"10,000 Roses Cafe"
+IT014,DETOURISTA_CEBU_ATTRACTIONS,South Cebu highlights,1,N019,Carcar Heritage District
+IT014,DETOURISTA_CEBU_ATTRACTIONS,South Cebu highlights,2,N021,Moalboal Town
+IT014,DETOURISTA_CEBU_ATTRACTIONS,South Cebu highlights,3,N022,Panagsama Beach
+IT014,DETOURISTA_CEBU_ATTRACTIONS,South Cebu highlights,4,N024,Pescador Island
+IT014,DETOURISTA_CEBU_ATTRACTIONS,South Cebu highlights,5,N027,Kawasan Falls
+IT014,DETOURISTA_CEBU_ATTRACTIONS,South Cebu highlights,6,N031,Oslob Whale Shark Watching
+IT014,DETOURISTA_CEBU_ATTRACTIONS,South Cebu highlights,7,N032,Tumalog Falls
+IT014,DETOURISTA_CEBU_ATTRACTIONS,South Cebu highlights,8,N033,Sumilon Island
+IT015,DETOURISTA_CEBU_ITINERARY,Metro Cebu short itinerary,1,N001,Mactan-Cebu International Airport
+IT015,DETOURISTA_CEBU_ITINERARY,Metro Cebu short itinerary,2,N005,Magellan's Cross
+IT015,DETOURISTA_CEBU_ITINERARY,Metro Cebu short itinerary,3,N006,Basilica Minore del Santo Nino
+IT015,DETOURISTA_CEBU_ITINERARY,Metro Cebu short itinerary,4,N007,Fort San Pedro
+IT015,DETOURISTA_CEBU_ITINERARY,Metro Cebu short itinerary,5,N012,Cebu Taoist Temple
+IT015,DETOURISTA_CEBU_ITINERARY,Metro Cebu short itinerary,6,N014,Tops Lookout
+IT016,POOR_TRAVELER_BANTAYAN,Bantayan access route,1,N001,Mactan-Cebu International Airport
+IT016,POOR_TRAVELER_BANTAYAN,Bantayan access route,2,N004,Cebu North Bus Terminal
+IT016,POOR_TRAVELER_BANTAYAN,Bantayan access route,3,N035,Hagnaya Port
+IT016,POOR_TRAVELER_BANTAYAN,Bantayan access route,4,N036,Bantayan Island / Santa Fe
+IT017,POOR_TRAVELER_BANTAYAN,Bantayan island sample movement,1,N036,Bantayan Island / Santa Fe
+IT017,POOR_TRAVELER_BANTAYAN,Bantayan island sample movement,2,N037,Kota Beach
+IT017,POOR_TRAVELER_BANTAYAN,Bantayan island sample movement,3,N038,Ogtong Cave
+IT017,POOR_TRAVELER_BANTAYAN,Bantayan island sample movement,4,N036,Bantayan Island / Santa Fe
+IT018,TRAVEL_UP_SOUTH_CEBU,South Cebu road trip loop,1,N003,Cebu South Bus Terminal
+IT018,TRAVEL_UP_SOUTH_CEBU,South Cebu road trip loop,2,N019,Carcar Heritage District
+IT018,TRAVEL_UP_SOUTH_CEBU,South Cebu road trip loop,3,N020,Simala Shrine
+IT018,TRAVEL_UP_SOUTH_CEBU,South Cebu road trip loop,4,N030,Dalaguete Junction / Town
+IT018,TRAVEL_UP_SOUTH_CEBU,South Cebu road trip loop,5,N029,Osmena Peak
+IT018,TRAVEL_UP_SOUTH_CEBU,South Cebu road trip loop,6,N026,Badian Canyoneering Area
+IT018,TRAVEL_UP_SOUTH_CEBU,South Cebu road trip loop,7,N027,Kawasan Falls
+IT018,TRAVEL_UP_SOUTH_CEBU,South Cebu road trip loop,8,N021,Moalboal Town
+IT018,TRAVEL_UP_SOUTH_CEBU,South Cebu road trip loop,9,N003,Cebu South Bus Terminal
+IT019,TRAVEL_UP_SOUTH_CEBU,Dalaguete to Badian crossing,1,N030,Dalaguete Junction / Town
+IT019,TRAVEL_UP_SOUTH_CEBU,Dalaguete to Badian crossing,2,N029,Osmena Peak
+IT019,TRAVEL_UP_SOUTH_CEBU,Dalaguete to Badian crossing,3,N026,Badian Canyoneering Area
+IT019,TRAVEL_UP_SOUTH_CEBU,Dalaguete to Badian crossing,4,N027,Kawasan Falls
+IT019,TRAVEL_UP_SOUTH_CEBU,Dalaguete to Badian crossing,5,N021,Moalboal Town
+IT020,TRAVEL_UP_OSMENA,Osmena Peak nearby south Cebu,1,N003,Cebu South Bus Terminal
+IT020,TRAVEL_UP_OSMENA,Osmena Peak nearby south Cebu,2,N030,Dalaguete Junction / Town
+IT020,TRAVEL_UP_OSMENA,Osmena Peak nearby south Cebu,3,N029,Osmena Peak
+IT020,TRAVEL_UP_OSMENA,Osmena Peak nearby south Cebu,4,N027,Kawasan Falls
+IT020,TRAVEL_UP_OSMENA,Osmena Peak nearby south Cebu,5,N021,Moalboal Town
+IT021,WIKIVOYAGE_CEBU_CITY,Cebu City core walk,1,N010,Colon Street
+IT021,WIKIVOYAGE_CEBU_CITY,Cebu City core walk,2,N011,Carbon Market
+IT021,WIKIVOYAGE_CEBU_CITY,Cebu City core walk,3,N005,Magellan's Cross
+IT021,WIKIVOYAGE_CEBU_CITY,Cebu City core walk,4,N006,Basilica Minore del Santo Nino
+IT021,WIKIVOYAGE_CEBU_CITY,Cebu City core walk,5,N007,Fort San Pedro
+IT021,WIKIVOYAGE_CEBU_CITY,Cebu City core walk,6,N008,Plaza Independencia
+IT022,CEB_PROV_TOURISM,Province-wide major destination chain for validation,1,N001,Mactan-Cebu International Airport
+IT022,CEB_PROV_TOURISM,Province-wide major destination chain for validation,2,N002,Cebu Port / Pier Area
+IT022,CEB_PROV_TOURISM,Province-wide major destination chain for validation,3,N005,Magellan's Cross
+IT022,CEB_PROV_TOURISM,Province-wide major destination chain for validation,4,N021,Moalboal Town
+IT022,CEB_PROV_TOURISM,Province-wide major destination chain for validation,5,N027,Kawasan Falls
+IT022,CEB_PROV_TOURISM,Province-wide major destination chain for validation,6,N031,Oslob Whale Shark Watching
+IT022,CEB_PROV_TOURISM,Province-wide major destination chain for validation,7,N036,Bantayan Island / Santa Fe
+IT022,CEB_PROV_TOURISM,Province-wide major destination chain for validation,8,N040,Malapascua Island
+IT023,TOURISM_CEBU_LGU_PORTALS,North Cebu island access chain,1,N004,Cebu North Bus Terminal
+IT023,TOURISM_CEBU_LGU_PORTALS,North Cebu island access chain,2,N039,Maya Port
+IT023,TOURISM_CEBU_LGU_PORTALS,North Cebu island access chain,3,N040,Malapascua Island
+IT024,TOURISM_CEBU_LGU_PORTALS,Camotes access placeholder route,1,N002,Cebu Port / Pier Area
+IT024,TOURISM_CEBU_LGU_PORTALS,Camotes access placeholder route,2,N041,Camotes Islands

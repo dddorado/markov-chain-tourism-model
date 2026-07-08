@@ -1,0 +1,16 @@
+origin,destination,observed_probability,bootstrap_mean,bootstrap_p05,bootstrap_p95,nonzero_share
+Kawasan Falls,Moalboal Town,0.625,0.626928,0.333333,0.9,0.994
+Magellan's Cross,Basilica Minore del Santo Nino,0.8,0.800128,0.4,1.0,0.99
+Basilica Minore del Santo Nino,Fort San Pedro,1.0,0.99,1.0,1.0,0.99
+Moalboal Town,Panagsama Beach,0.363636,0.367549,0.117647,0.625,0.992
+Badian Canyoneering Area,Kawasan Falls,1.0,0.99,1.0,1.0,0.99
+Cebu South Bus Terminal,Moalboal Town,0.5,0.496421,0.166667,0.818182,0.972
+Panagsama Beach,Moalboal Sardine Run,0.75,0.751043,0.333333,1.0,0.968
+Dalaguete Junction / Town,Osmena Peak,1.0,0.96,1.0,1.0,0.96
+Mactan-Cebu International Airport,Magellan's Cross,0.285714,0.286134,0.0,0.571429,0.888
+Fort San Pedro,Plaza Independencia,0.5,0.473264,0.0,1.0,0.878
+Cebu Taoist Temple,Tops Lookout,1.0,0.888,0.0,1.0,0.888
+Moalboal Town,Badian Canyoneering Area,0.181818,0.18992,0.0,0.416667,0.894
+Oslob Whale Shark Watching,Sumilon Island,0.4,0.402334,0.0,0.833333,0.87
+Sumilon Island,Tumalog Falls,1.0,0.87,0.0,1.0,0.87
+Moalboal Town,Cebu South Bus Terminal,0.181818,0.17483,0.0,0.333333,0.882

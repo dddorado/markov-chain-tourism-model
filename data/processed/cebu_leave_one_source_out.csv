@@ -1,0 +1,13 @@
+excluded_source_id,excluded_source_type,remaining_itineraries,top_edge_probability_correlation,mean_absolute_probability_change
+CEB_PROV_TOURISM,official tourism page,23,0.983901,0.033975
+DETOURISTA_CEBU_ATTRACTIONS,public travel guide,21,0.966049,0.053571
+DETOURISTA_CEBU_ITINERARY,public itinerary,23,0.9848,0.022381
+GTP_CEBU_BOHOL,public travel guide,22,0.980658,0.035794
+GTP_CEBU_GUIDE,public travel guide,20,0.986427,0.050936
+GTP_KAWASAN,public attraction guide,22,0.992329,0.018182
+GTP_MOALBOAL,public travel guide,21,0.99233,0.025317
+POOR_TRAVELER_BANTAYAN,public itinerary,22,0.999302,0.003175
+TOURISM_CEBU_LGU_PORTALS,tourism portal directory,22,1.0,0.0
+TRAVEL_UP_OSMENA,public attraction guide,23,0.995459,0.010238
+TRAVEL_UP_SOUTH_CEBU,public itinerary,22,0.988309,0.024091
+WIKIVOYAGE_CEBU_CITY,open travel guide,23,0.990728,0.014444

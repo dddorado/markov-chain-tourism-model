@@ -1,0 +1,5 @@
+metric,observed,null_mean,null_p05,null_p95,empirical_tail_p
+weak_components,1,1.096,1.0,2.0,0.908
+density,0.04623,0.042992,0.039634,0.048799,0.222
+degree_gini,0.366604,0.292238,0.241651,0.348218,0.016
+same_zone_share,0.692308,0.216308,0.138462,0.292308,0.0

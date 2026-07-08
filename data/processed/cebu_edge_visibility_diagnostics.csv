@@ -1,0 +1,66 @@
+origin,destination,transition_count,transition_probability,mean_endpoint_visibility,source_diversity
+Kawasan Falls,Moalboal Town,5,0.687204,0.916667,4
+Moalboal Town,Kawasan Falls,2,0.167883,0.916667,2
+Mactan-Cebu International Airport,Moalboal Town,1,0.136986,0.8,1
+Cebu South Bus Terminal,Moalboal Town,3,0.565217,0.790278,3
+Moalboal Town,Cebu South Bus Terminal,2,0.167883,0.790278,2
+Magellan's Cross,Moalboal Town,1,0.147059,0.729167,1
+Moalboal Town,Panagsama Beach,4,0.423358,0.694445,4
+Moalboal Town,Badian Canyoneering Area,2,0.167883,0.6625,2
+Kawasan Falls,Oslob Whale Shark Watching,2,0.218009,0.645833,2
+Moalboal Town,Pescador Island,1,0.072993,0.6375,1
+Pescador Island,Moalboal Town,1,0.333333,0.6375,1
+Tumalog Falls,Kawasan Falls,1,0.333333,0.6,1
+Carcar Heritage District,Moalboal Town,1,0.5,0.591666,1
+Badian Canyoneering Area,Kawasan Falls,4,1.0,0.579167,3
+Kawasan Falls,Cebu Port / Pier Area,1,0.094787,0.579167,1
+Moalboal Sardine Run,Kawasan Falls,1,0.333333,0.554167,1
+Pescador Island,Kawasan Falls,1,0.333333,0.554167,1
+Osmena Peak,Kawasan Falls,1,0.333333,0.533333,1
+Mactan-Cebu International Airport,Magellan's Cross,2,0.315068,0.529166,2
+Mactan-Cebu International Airport,Oslob Whale Shark Watching,1,0.136986,0.529166,1
+Cebu South Bus Terminal,Oslob Whale Shark Watching,1,0.144928,0.519444,1
+Mactan-Cebu International Airport,Cebu Port / Pier Area,1,0.136986,0.4625,1
+Magellan's Cross,Basilica Minore del Santo Nino,4,0.852941,0.4125,4
+Oslob Whale Shark Watching,Tumalog Falls,2,0.410714,0.4125,2
+Cebu South Bus Terminal,Dalaguete Junction / Town,1,0.144928,0.406944,1
+Cebu Port / Pier Area,Magellan's Cross,1,0.5,0.391667,1
+Mactan-Cebu International Airport,Cebu North Bus Terminal,1,0.136986,0.391666,1
+Cebu South Bus Terminal,Carcar Heritage District,1,0.144928,0.381944,1
+Basilica Minore del Santo Nino,Fort San Pedro,4,1.0,0.366667,4
+Oslob Whale Shark Watching,Sumilon Island,2,0.410714,0.366667,2
+Oslob Whale Shark Watching,Bantayan Island / Santa Fe,1,0.178571,0.356944,1
+Tumalog Falls,Cebu Port / Pier Area,1,0.333333,0.345834,1
+Mactan-Cebu International Airport,Lapu-Lapu Shrine / Mactan Shrine,1,0.136986,0.345834,1
+Panagsama Beach,Moalboal Sardine Run,3,0.795918,0.331944,3
+Moalboal Sardine Run,Panagsama Beach,1,0.333333,0.331944,1
+Panagsama Beach,Pescador Island,1,0.204082,0.331944,1
+Sumilon Island,Tumalog Falls,2,1.0,0.320833,2
+Tumalog Falls,Sumilon Island,1,0.333333,0.320833,1
+Carbon Market,Magellan's Cross,1,1.0,0.320833,1
+Osmena Peak,Badian Canyoneering Area,2,0.666667,0.279166,1
+Fort San Pedro,Plaza Independencia,2,0.534884,0.275,2
+Moalboal Sardine Run,Pescador Island,1,0.333333,0.275,1
+Fort San Pedro,Cebu Heritage Monument,1,0.232558,0.275,1
+Fort San Pedro,Cebu Taoist Temple,1,0.232558,0.275,1
+Dalaguete Junction / Town,Osmena Peak,3,1.0,0.233333,2
+Bantayan Island / Santa Fe,Malapascua Island,1,0.5,0.219444,1
+Cebu Port / Pier Area,Camotes Islands,1,0.5,0.208334,1
+Pescador Island,White Beach / Basdaku,1,0.333333,0.183334,1
+Cebu Taoist Temple,Tops Lookout,2,1.0,0.183333,2
+Colon Street,Carbon Market,2,1.0,0.183333,2
+Plaza Independencia,Cebu Heritage Monument,1,1.0,0.183333,1
+Cebu Heritage Monument,Colon Street,1,0.5,0.183333,1
+Hagnaya Port,Bantayan Island / Santa Fe,1,1.0,0.173612,1
+Bantayan Island / Santa Fe,Kota Beach,1,0.5,0.173612,1
+Ogtong Cave,Bantayan Island / Santa Fe,1,1.0,0.173612,1
+Simala Shrine,Dalaguete Junction / Town,1,1.0,0.1625,1
+Cebu Heritage Monument,Temple of Leah,1,0.5,0.1375,1
+Temple of Leah,Cebu Taoist Temple,1,1.0,0.1375,1
+Cebu North Bus Terminal,Hagnaya Port,1,0.5,0.1375,1
+Carcar Heritage District,Simala Shrine,1,0.5,0.1375,1
+Cebu North Bus Terminal,Maya Port,1,0.5,0.1375,1
+Maya Port,Malapascua Island,1,1.0,0.1375,1
+Lapu-Lapu Shrine / Mactan Shrine,Mactan Beach Resort Cluster,1,1.0,0.091667,1
+Mactan Beach Resort Cluster,"10,000 Roses Cafe",1,1.0,0.091667,1
+Kota Beach,Ogtong Cave,1,1.0,0.091667,1

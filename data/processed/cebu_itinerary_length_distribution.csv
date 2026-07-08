@@ -1,0 +1,25 @@
+itinerary_id,source_id,source_type,stop_count,transition_count
+IT001,GTP_CEBU_GUIDE,public travel guide,9,8
+IT002,GTP_CEBU_GUIDE,public travel guide,6,5
+IT003,GTP_CEBU_GUIDE,public travel guide,4,3
+IT004,GTP_CEBU_GUIDE,public travel guide,4,3
+IT005,GTP_MOALBOAL,public travel guide,5,4
+IT006,GTP_MOALBOAL,public travel guide,4,3
+IT007,GTP_MOALBOAL,public travel guide,4,3
+IT008,GTP_KAWASAN,public attraction guide,3,2
+IT009,GTP_KAWASAN,public attraction guide,3,2
+IT010,GTP_CEBU_BOHOL,public travel guide,5,4
+IT011,GTP_CEBU_BOHOL,public travel guide,6,5
+IT012,DETOURISTA_CEBU_ATTRACTIONS,public travel guide,6,5
+IT013,DETOURISTA_CEBU_ATTRACTIONS,public travel guide,4,3
+IT014,DETOURISTA_CEBU_ATTRACTIONS,public travel guide,8,7
+IT015,DETOURISTA_CEBU_ITINERARY,public itinerary,6,5
+IT016,POOR_TRAVELER_BANTAYAN,public itinerary,4,3
+IT017,POOR_TRAVELER_BANTAYAN,public itinerary,4,3
+IT018,TRAVEL_UP_SOUTH_CEBU,public itinerary,9,8
+IT019,TRAVEL_UP_SOUTH_CEBU,public itinerary,5,4
+IT020,TRAVEL_UP_OSMENA,public attraction guide,5,4
+IT021,WIKIVOYAGE_CEBU_CITY,open travel guide,6,5
+IT022,CEB_PROV_TOURISM,official tourism page,8,7
+IT023,TOURISM_CEBU_LGU_PORTALS,tourism portal directory,3,2
+IT024,TOURISM_CEBU_LGU_PORTALS,tourism portal directory,2,1

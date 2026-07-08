@@ -1,0 +1,7 @@
+provisional_role,node_count
+bridge,16
+intermediate,16
+terminal,5
+source/redistributor,2
+sink/terminal-leaning,1
+entry/source,1

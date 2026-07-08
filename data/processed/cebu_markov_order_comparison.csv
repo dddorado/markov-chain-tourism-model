@@ -1,0 +1,3 @@
+model,evaluated_events,log_likelihood,mean_log_likelihood,perplexity
+first_order,75,-204.021227,-2.720283,15.184619
+second_order,75,-215.057836,-2.867438,17.591887

@@ -1,0 +1,13 @@
+source_id,source_type,title,url,access_date,notes
+CEB_PROV_TOURISM,official tourism page,Tourism in Cebu Province,https://www.cebu.gov.ph/tourism-in-cebu-province/,2026-05-17,Used for provincial tourism context and attraction validation.
+WIKIVOYAGE_CEBU_CITY,open travel guide,Cebu City travel guide,https://en.wikivoyage.org/wiki/Cebu_City,2026-05-17,Used for Cebu City heritage and urban attraction validation.
+GTP_CEBU_GUIDE,public travel guide,Ultimate Travel Guide to Cebu Island,https://guidetothephilippines.ph/articles/ultimate-guides/cebu-travel-guide,2026-05-17,"Contains a 5-day Cebu sample itinerary with Cebu City, Moalboal, Kawasan, Oslob, and upland stops."
+GTP_CEBU_BOHOL,public travel guide,Ultimate 1-Week Cebu to Bohol Itinerary,https://guidetothephilippines.ph/articles/what-to-experience/cebu-bohol-itinerary,2026-05-17,Used for Cebu-Bohol routing and alternative Cebu day-trip branches.
+GTP_MOALBOAL,public travel guide,Ultimate Travel Guide to Moalboal Town on Cebu Island,https://guidetothephilippines.ph/articles/ultimate-guides/moalboal-cebu-travel-guide,2026-05-17,Contains a 3-day Moalboal sample itinerary.
+GTP_KAWASAN,public attraction guide,Information about Kawasan Falls,https://guidetothephilippines.ph/destinations-and-attractions/kawasan-falls,2026-05-17,Used for Cebu City/Moalboal/Oslob access relationships to Kawasan Falls.
+DETOURISTA_CEBU_ATTRACTIONS,public travel guide,27 Things to do in Cebu + Tourist Spots,https://www.detourista.com/guide/cebu-attractions/,2026-05-17,Used for Cebu attraction inventory and major destination clusters.
+DETOURISTA_CEBU_ITINERARY,public itinerary,Cebu Itinerary + Budget Travel Guide Blog,https://www.detourista.com/guide/cebu/,2026-05-17,Used for Metro Cebu and island-wide trip structure.
+POOR_TRAVELER_BANTAYAN,public itinerary,Bantayan Island on a Budget: Travel Guide & Itinerary,https://www.thepoortraveler.net/2017/09/bantayan-island-cebu-itinerary/,2026-05-17,Used for Cebu City to North Cebu to Bantayan movement sequence.
+TRAVEL_UP_SOUTH_CEBU,public itinerary,Travel Guide: Cebu Road Trip (South),https://www.traveling-up.com/travel-guide-cebu-road-trip/,2026-05-17,"Used for south Cebu road-trip transitions via Dalaguete, Osmena Peak, Badian, Kawasan, and Moalboal."
+TRAVEL_UP_OSMENA,public attraction guide,Hike to Osmena Peak in Cebu,https://www.traveling-up.com/hike-to-osmena-peak-in-cebu/,2026-05-17,Used for Osmena Peak access and nearby south Cebu attraction relationships.
+TOURISM_CEBU_LGU_PORTALS,tourism portal directory,Cebu Tourism Portals - Official LGU Directory,https://www.tourismcebu.com/tourismportals/,2026-05-17,Used as a directory for LGU validation targets.

@@ -1,0 +1,14 @@
+{
+  "node_count": 41,
+  "edge_count": 65,
+  "strongly_connected_components": 18,
+  "weakly_connected_components": 4,
+  "density": 0.03963415,
+  "total_transition_weight": 113.4,
+  "zone_hhi": 0.37611663,
+  "municipality_hhi": 0.18893229,
+  "zone_gini": 0.61463881,
+  "municipality_gini": 0.61933071,
+  "top_stationary_node": "Tops Lookout",
+  "top_stationary_probability": 0.32237176
+}

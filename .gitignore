@@ -1,0 +1,8 @@
+.Rhistory
+.RData
+.Rproj.user/
+tmp_pdf_extract.txt
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

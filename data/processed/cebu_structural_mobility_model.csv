@@ -1,0 +1,7 @@
+term,estimate,std_error,t_value
+intercept,0.943235,0.142554,6.616662
+log1p_distance_km,-0.029365,0.031976,-0.918333
+same_zone,0.048973,0.111863,0.437794
+gateway_origin,-0.05147,0.106599,-0.482837
+same_category,-0.182682,0.117807,-1.550692
+model_r_squared,0.106549,,

@@ -1,0 +1,42 @@
+node_id,attraction,municipality,zone,category,lat,lon,coordinate_source
+N001,Mactan-Cebu International Airport,Lapu-Lapu City,Gateway,transport,10.309,123.9794,manual_seed_cross_checked_with_open_web_osm_where_available
+N002,Cebu Port / Pier Area,Cebu City,Gateway,transport,10.2927,123.9061,manual_seed_cross_checked_with_open_web_osm_where_available
+N003,Cebu South Bus Terminal,Cebu City,Gateway,transport,10.2958,123.8938,manual_seed_cross_checked_with_open_web_osm_where_available
+N004,Cebu North Bus Terminal,Mandaue City,Gateway,transport,10.3304,123.9347,manual_seed_cross_checked_with_open_web_osm_where_available
+N005,Magellan's Cross,Cebu City,Metro Cebu,heritage,10.293,123.9021,manual_seed_cross_checked_with_open_web_osm_where_available
+N006,Basilica Minore del Santo Nino,Cebu City,Metro Cebu,religious/heritage,10.2943,123.902,manual_seed_cross_checked_with_open_web_osm_where_available
+N007,Fort San Pedro,Cebu City,Metro Cebu,heritage,10.2925,123.9058,manual_seed_cross_checked_with_open_web_osm_where_available
+N008,Plaza Independencia,Cebu City,Metro Cebu,park/heritage,10.2922,123.9052,manual_seed_cross_checked_with_open_web_osm_where_available
+N009,Cebu Heritage Monument,Cebu City,Metro Cebu,heritage,10.2973,123.902,manual_seed_cross_checked_with_open_web_osm_where_available
+N010,Colon Street,Cebu City,Metro Cebu,heritage/urban,10.296,123.8984,manual_seed_cross_checked_with_open_web_osm_where_available
+N011,Carbon Market,Cebu City,Metro Cebu,market/urban,10.294,123.8955,manual_seed_cross_checked_with_open_web_osm_where_available
+N012,Cebu Taoist Temple,Cebu City,Metro Cebu,religious/viewpoint,10.3328,123.8888,manual_seed_cross_checked_with_open_web_osm_where_available
+N013,Temple of Leah,Cebu City,Upland Cebu,viewpoint/heritage,10.3693,123.8731,manual_seed_cross_checked_with_open_web_osm_where_available
+N014,Tops Lookout,Cebu City,Upland Cebu,viewpoint,10.3702,123.869,manual_seed_cross_checked_with_open_web_osm_where_available
+N015,Sirao Garden,Cebu City,Upland Cebu,garden/viewpoint,10.4037,123.8648,manual_seed_cross_checked_with_open_web_osm_where_available
+N016,Lapu-Lapu Shrine / Mactan Shrine,Lapu-Lapu City,Mactan,heritage,10.3108,124.0153,manual_seed_cross_checked_with_open_web_osm_where_available
+N017,Mactan Beach Resort Cluster,Lapu-Lapu City,Mactan,beach/resort,10.2898,124.022,manual_seed_cross_checked_with_open_web_osm_where_available
+N018,"10,000 Roses Cafe",Cordova,Mactan,coastal attraction,10.2555,123.9494,manual_seed_cross_checked_with_open_web_osm_where_available
+N019,Carcar Heritage District,Carcar City,South Cebu,heritage/food,10.1063,123.6402,manual_seed_cross_checked_with_open_web_osm_where_available
+N020,Simala Shrine,Sibonga,South Cebu,religious,10.0718,123.5944,manual_seed_cross_checked_with_open_web_osm_where_available
+N021,Moalboal Town,Moalboal,South Cebu,town base,9.943,123.399,manual_seed_cross_checked_with_open_web_osm_where_available
+N022,Panagsama Beach,Moalboal,South Cebu,beach/diving,9.9481,123.3671,manual_seed_cross_checked_with_open_web_osm_where_available
+N023,Moalboal Sardine Run,Moalboal,South Cebu,marine activity,9.9487,123.3668,manual_seed_cross_checked_with_open_web_osm_where_available
+N024,Pescador Island,Moalboal,South Cebu,marine/island,9.9207,123.3449,manual_seed_cross_checked_with_open_web_osm_where_available
+N025,White Beach / Basdaku,Moalboal,South Cebu,beach,9.9845,123.3716,manual_seed_cross_checked_with_open_web_osm_where_available
+N026,Badian Canyoneering Area,Badian,South Cebu,adventure,9.8299,123.3742,manual_seed_cross_checked_with_open_web_osm_where_available
+N027,Kawasan Falls,Badian,South Cebu,waterfall,9.802,123.3741,manual_seed_cross_checked_with_open_web_osm_where_available
+N028,Alegria Canyoneering / Kanlaob River,Alegria,South Cebu,adventure,9.7467,123.3775,manual_seed_cross_checked_with_open_web_osm_where_available
+N029,Osmena Peak,Dalaguete,South Cebu,mountain/viewpoint,9.8294,123.45,manual_seed_cross_checked_with_open_web_osm_where_available
+N030,Dalaguete Junction / Town,Dalaguete,South Cebu,town base,9.7612,123.5349,manual_seed_cross_checked_with_open_web_osm_where_available
+N031,Oslob Whale Shark Watching,Oslob,South Cebu,marine activity,9.4633,123.3794,manual_seed_cross_checked_with_open_web_osm_where_available
+N032,Tumalog Falls,Oslob,South Cebu,waterfall,9.4844,123.3905,manual_seed_cross_checked_with_open_web_osm_where_available
+N033,Sumilon Island,Oslob,South Cebu,island/beach,9.4324,123.3869,manual_seed_cross_checked_with_open_web_osm_where_available
+N034,Boljoon Church,Boljoon,South Cebu,religious/heritage,9.628,123.4785,manual_seed_cross_checked_with_open_web_osm_where_available
+N035,Hagnaya Port,San Remigio,North Cebu,transport,11.0923,123.9438,manual_seed_cross_checked_with_open_web_osm_where_available
+N036,Bantayan Island / Santa Fe,Santa Fe,North Cebu,island/beach,11.1543,123.805,manual_seed_cross_checked_with_open_web_osm_where_available
+N037,Kota Beach,Santa Fe,North Cebu,beach,11.1531,123.8027,manual_seed_cross_checked_with_open_web_osm_where_available
+N038,Ogtong Cave,Santa Fe,North Cebu,cave/resort,11.1694,123.7837,manual_seed_cross_checked_with_open_web_osm_where_available
+N039,Maya Port,Daanbantayan,North Cebu,transport,11.2754,124.0559,manual_seed_cross_checked_with_open_web_osm_where_available
+N040,Malapascua Island,Daanbantayan,North Cebu,island/diving,11.3304,124.1142,manual_seed_cross_checked_with_open_web_osm_where_available
+N041,Camotes Islands,Camotes,East/North Cebu,island/beach,10.651,124.343,manual_seed_cross_checked_with_open_web_osm_where_available

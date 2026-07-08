@@ -1,0 +1,17 @@
+municipality,node_count,transition_activity_weight,municipality_visibility_ratio,omitted_from_transition_network
+Cebu City,13,69.5,0.306437,0
+Moalboal,5,54.45,0.240079,0
+Badian,2,31.55,0.139109,0
+Oslob,3,23.1,0.101852,0
+Dalaguete,2,11.9,0.052469,0
+Lapu-Lapu City,3,11.3,0.049824,0
+Santa Fe,3,9.0,0.039683,0
+Daanbantayan,2,4.0,0.017637,0
+Carcar City,1,3.0,0.013228,0
+Mandaue City,1,3.0,0.013228,0
+San Remigio,1,2.0,0.008818,0
+Sibonga,1,2.0,0.008818,0
+Camotes,1,1.0,0.004409,0
+Cordova,1,1.0,0.004409,0
+Alegria,1,0.0,0.0,1
+Boljoon,1,0.0,0.0,1

@@ -1,0 +1,16 @@
+origin_zone,destination_zone,transition_weight
+South Cebu,South Cebu,55.4
+Metro Cebu,Metro Cebu,21.2
+Gateway,South Cebu,8.9
+North Cebu,North Cebu,6.0
+South Cebu,Gateway,4.3
+Gateway,Metro Cebu,3.3
+Metro Cebu,Upland Cebu,3.3
+Mactan,Mactan,2.0
+Gateway,Gateway,2.0
+Gateway,North Cebu,2.0
+Upland Cebu,Metro Cebu,1.0
+Gateway,Mactan,1.0
+Metro Cebu,South Cebu,1.0
+South Cebu,North Cebu,1.0
+Gateway,East/North Cebu,1.0
