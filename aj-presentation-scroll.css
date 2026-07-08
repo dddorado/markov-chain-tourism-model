@@ -1,0 +1,10 @@
+.reveal .slides section.slide {
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.reveal .slides section.slide > *:last-child {
+  margin-bottom: 1rem;
+}

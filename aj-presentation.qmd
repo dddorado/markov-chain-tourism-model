@@ -10,6 +10,8 @@ format:
     transition: fade
     width: 1280
     height: 720
+    scrollable: true
+    css: aj-presentation-scroll.css
     chalkboard: false
     smaller: true
 execute:

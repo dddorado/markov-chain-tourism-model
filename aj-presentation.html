@@ -38,6 +38,7 @@
   <link href="aj-presentation_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="aj-presentation_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
   <link href="aj-presentation_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <link href="aj-presentation-scroll.css" rel="stylesheet">
   <style type="text/css">
     .reveal div.sourceCode {
       margin: 0;
@@ -1395,6 +1396,10 @@ Table&nbsp;8: Bootstrap stability of leading Cebu transition probabilities acros
   <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
 
   <script>
+
+      document
+        .querySelectorAll(".reveal .slides section.slide")
+        .forEach((slide) => slide.classList.add("scrollable"));
 
       // Full list of configuration options available at:
       // https://revealjs.com/config/
