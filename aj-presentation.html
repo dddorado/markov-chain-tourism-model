@@ -1413,8 +1413,6 @@ Table&nbsp;8: Bootstrap stability of leading Cebu transition probabilities acros
 'jumpToSlide': true,
 'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
 'smaller': true,
-'view': "scroll",
-'scrollActivationWidth': null,
  
         // Display controls in the bottom right corner
         controls: false,
@@ -1591,16 +1589,6 @@ Table&nbsp;8: Bootstrap stability of leading Cebu transition probabilities acros
           RevealSearch,
           RevealZoom
         ]
-      }).then(() => {
-        if (!Reveal.isScrollView()) {
-          const quartoSupport = Reveal.getPlugin("quarto-support");
-          if (quartoSupport && quartoSupport.toggleScrollView) {
-            quartoSupport.toggleScrollView();
-          } else {
-            Reveal.configure({ scrollActivationWidth: null });
-            Reveal.toggleScrollView(true);
-          }
-        }
       });
     </script>
     

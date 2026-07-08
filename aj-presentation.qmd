@@ -11,8 +11,6 @@ format:
     width: 1280
     height: 720
     scrollable: true
-    view: scroll
-    scroll-activation-width: null
     css: aj-presentation-scroll.css
     chalkboard: false
     smaller: true
